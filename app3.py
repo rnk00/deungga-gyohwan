@@ -25,6 +25,7 @@ section{position:relative;flex:none;overflow:hidden;transition:height .35s cubic
 .lab{font:21px/28px P;letter-spacing:-.02em;flex:none}.item{display:block;flex:none;font-family:P;line-height:1.14;white-space:nowrap;min-height:0;letter-spacing:-.012em}.item small{display:block;font:14px/20px Q;letter-spacing:0}
 .call{font:26px/40px P;letter-spacing:-.02em;color:#1b1c1f;flex:none;white-space:nowrap}
 #band{display:block;width:100%;height:100%;text-align:center;font-family:P;letter-spacing:-.02em;white-space:nowrap}
+.top{display:flex;justify-content:flex-end;align-items:center;gap:14px;flex:none}
 .more{font-size:17px;height:44px;flex:none;align-self:flex-end}
 .ask{font-size:17px;line-height:1.5;flex:none}.big{font-family:P;font-size:42px;line-height:1.25;width:100%;height:66px;border-bottom:4px solid;letter-spacing:-.02em}.big.s{font-size:28px;height:54px}
 .big::placeholder{color:inherit;opacity:.4}form{flex:none}
@@ -67,11 +68,11 @@ function lines(t,i,W,min){const h=when(t);if(t.hide)return[{bar:[3.9,3.2,4.4][i]
 // 4개부터는 시간을 빼고 이름만 이어 씀. 글씨가 제일 커지는 줄바꿈을 고름
 function pack(ns,W,Ht){let best=null;for(let b=0;b<1<<(ns.length-1);b++){const ls=[];let c=ns[0];for(let i=1;i<ns.length;i++){if(b>>(i-1)&1){ls.push(c+',');c=ns[i]}else c+=', '+ns[i]}ls.push(c);const z=Math.min(Ht/(ls.length*1.05),...ls.map(t=>W/lay(t).w));if(!best||z>best.z)best={z,ls}}return best.ls}
 function block(ls,max,W,top,bot,px,col,al){if(!ls.length)return;const n=ls.length,R=al==='r';let z=Math.min(max,...ls.map(l=>W/lw(l)));z=Math.min(z,(bot-top)/(n*.76+(n-1)*.28));let y=top+(bot-top-z*(n*.76+(n-1)*.28))/2+z*.76;
- ls.forEach(l=>{const w=nw(l)*z;if(l.bar){x.fillStyle=col;x.fillRect(R?px-w:px,y-z*.8,w,z*.86);text('비밀',R?px-w/2:px+w/2,y-z*.17,z*.56,tone()[0],'c')}else text(l.n,px,y,z,col,al);if(l.t)text(l.t,R?px-w-GAP*z:px+w+GAP*z,y,z*TR,col,al);y+=z*1.04})}
+ ls.forEach(l=>{const w=nw(l)*z;if(l.bar){x.fillStyle=col;x.fillRect(R?px-w:px,y-z*.8,w,z*.86);text('비밀',R?px-w/2:px+w/2,y-z*.17,z*.56,tone()[0],'c')}else text(l.n,px,y,z,col,al);if(l.t)text(l.t,R?px-w-GAP*z:px+w+GAP*z,y,z*TR,col,al);y+=z*1.04});return z}
 function draw(){const g1=G1,g2=G2,d=INK,[a,at]=tone(),[c1,c2,b,h]=S.pen?[592,1236,240,310]:[660,1450,300,385];
  x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(0,0,1080,1920);const ti=(S.name?S.name+'의 ':'')+'2027 등가교환';text(ti,60,206,Math.min(98,WD/lay(ti).w),d);
- arrow(c1,b,h,g1);arrow(c2,b,h,a,true);text(hr(sum(S.gives))+' 있어요',60,c1-b+110,88,g2);text(hr(sum(S.goals))+' 구해요',1020,c2-b+110,88,at,'r');
- block(S.gives.length>3?pack(S.gives.map(t=>t.n),760,2*b-174).map(n=>({n})):S.gives.map(t=>({n:t.n,t:when(t)})),S.pen?122:140,760,c1-b+146,c1+b-28,60,g2);block(S.goals.flatMap((t,i)=>lines(t,i,800,86)),S.pen?164:176,800,c2-b+140,c2+b-24,1020,at,'r');
+ arrow(c1,b,h,g1);arrow(c2,b,h,a,true);text(hr(sum(S.gives))+' 있어요',60,c1-b+100,74,g2);text(hr(sum(S.goals))+' 구해요',1020,c2-b+100,74,at,'r');
+ const gz=block(S.goals.flatMap((t,i)=>lines(t,i,800,86)),S.pen?164:176,800,c2-b+130,c2+b-24,1020,at,'r');block(S.gives.length>3?pack(S.gives.map(t=>t.n),760,2*b-174).map(n=>({n})):S.gives.map(t=>({n:t.n,t:when(t)})),Math.min(S.pen?122:140,Math.max(gz,84)),760,c1-b+134,c1+b-28,60,g2);
  if(S.pen){x.fillStyle=d;x.fillRect(0,1620,1080,300);const p='어기면 '+S.pen,z=Math.min(156,WD/lay(p).w);text(p,540,1770+z*.37,z,'#fff','c')}}
 const WD=960,el=(t,c,s,f)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;if(f)e.onclick=f;if(t==='button')e.type='button';return e};
 const arr=k=>k==='get'?S.goals:S.gives,done=()=>S.goals.length&&S.gives.length;
@@ -109,18 +110,20 @@ function timeView(k,b){const a=arr(k),t=a[ui.i],h=el('div','item');h.style.fontS
  hid.setAttribute('aria-pressed',!!t.hide);note.textContent=t.day?`일주일이면 ${hr(week(t))}`:'일주일에 '+hr(t.h);match();fill();save()}
  seg.append(day,wk);s.append(mi,o,pl);const act=el('div','act'),hid=el('button','hid','비밀로 하기',()=>{t.hide=!t.hide;up()});act.append(el('button','','삭제',()=>{a.splice(ui.i,1);open(null)}),el('button','ok','확인',()=>open(null)));b.append(seg,s,note,hid,act);up()}
 // 화살표 안에 항목을 채움. h는 이 화살표의 높이
+let goalZ=99;
 function items(k,b,h,mini){const a=arr(k),w=wid()*.76-22,room=h*.774-12-(mini||!a.length?0:28);let extra=0,tail=null;
  if(!mini&&k==='give'&&!a.length){extra=40;tail=el('button','call','대신 뭐 포기할래?',()=>open('give','add'))}
- if(!mini&&k==='get'&&a.length&&a.length<3){extra=44;tail=el('button','more','+ 목표 추가',()=>open('get','add'))}
+ if(!mini&&k==='get'&&a.length&&a.length<3){extra=H<680?16:44;tail=el('button','more','+ 목표 추가',()=>open('get','add'))}
  const many=k==='give'&&a.length>3;let ls=many?[pack(a.map(t=>t.n),w,room).map(n=>({n}))]:k==='get'?a.map((t,i)=>lines(t,i,w,27)):a.map(t=>[{n:t.n,t:when(t)}]);if(mini)ls=ls.map(q=>q.map(l=>({n:l.n,bar:l.bar})));
- const n=ls.flat().length,fw=l=>{const z=w/lw(l);return l.t&&z*TR<13?(w-13*tw(l))/(nw(l)+GAP):z},z=Math.max(12,Math.min(mini?22:k==='get'?58:46,(room-extra)/(n*1.14),...ls.flat().map(l=>fw(l)*.97)));
+ const n=ls.flat().length,fw=l=>{const z=w/lw(l);return l.t&&z*TR<13?(w-13*tw(l))/(nw(l)+GAP):z},z=Math.max(12,Math.min(mini?22:k==='get'?58:Math.min(46,Math.max(20,goalZ)),(room-extra)/(n*1.14),...ls.flat().map(l=>fw(l)*.97)));
+ if(k==='get')goalZ=mini||!n?99:z;
  if(a.length&&!mini)b.append(put(el('p','lab'),hr(sum(a))+(k==='get'?' 구해요':' 있어요')));
  ls.forEach((q,i)=>{const t=a[i],e=el('button','item',null,()=>k==='give'?open('give','add'):open(k,'time',i));e.style.fontSize=z+'px';
  q.forEach(l=>{const d=el('div','ln'),nm=l.bar?el('span','bar'):put(el('span'),l.n);if(l.bar){nm.style.width=l.bar+'em';nm.append(el('span','','비밀'))}d.append(nm);if(l.t){const o=put(el('span','tm'),l.t);o.style.fontSize=Math.max(13,z*TR)+'px';o.style.margin=k==='get'?`0 ${z*GAP}px 0 0`:`0 0 0 ${z*GAP}px`;k==='get'?d.prepend(o):d.append(o)}e.append(d)});
- e.setAttribute('aria-label',(many?a.map(t=>t.n).join(', '):lab(t))+', 수정');b.append(e)});if(tail)b.append(tail)}
+ e.setAttribute('aria-label',(many?a.map(t=>t.n).join(', '):lab(t))+', 수정');b.append(e)});if(tail){if(k==='get'&&H<680){const q=el('div','top');q.append(tail,b.firstChild);b.prepend(q)}else b.append(tail)}}
 function render(){if(!S.goals.length&&!(ui&&ui.k==='get'))ui={k:'get',mode:'add'};match();const k=ui&&ui.k,d=!k&&done(),av=H-60-(k?0:d?120:64);armed=false;paint();
  const hs=k==='pen'?[av*.2,av*.2,av*.6]:k==='get'?[av*.24,av*.76,0]:k==='give'?[av*.76,av*.24,0]:d?[(av-64)/2,(av-64)/2,64]:[av/2,av/2,0];let f=null;
- ['give','get','pen'].forEach((s,i)=>{const e=$(s),b=B(s);e.style.height=hs[i]+'px';e.classList.toggle('ed',k===s);b.replaceChildren();b.scrollTop=0;
+ [1,0,2].forEach(i=>{const s=['give','get','pen'][i],e=$(s),b=B(s);e.style.height=hs[i]+'px';e.classList.toggle('ed',k===s);b.replaceChildren();b.scrollTop=0;
  if(k===s)f=s==='pen'?penView(b):s==='give'?giveView(b):ui.mode==='add'?addView(s,b):timeView(s,b);else if(s!=='pen')items(s,b,hs[i],!!k);
  else if(d){const p=S.pen?'어기면 '+S.pen:'+ 어기면 뭐 할래?',q=el('button','',p,()=>open('pen'));q.id='band';q.style.fontSize=Math.min(S.pen?34:24,(wid()-44)/lay(p).w)+'px';b.style.padding='0';b.append(q)}if(s==='pen'&&!d)b.style.padding=''});
  const c=$('ctl');c.replaceChildren();c.hidden=!!k;if(!k){if(d){const r=el('div','cols');r.setAttribute('role','group');r.setAttribute('aria-label','색');const mark=()=>{let hit=false;[...r.children].forEach((q,j)=>{const on=j<COL.length?COL[j][1]===S.color:!hit;hit=hit||on;q.classList.toggle('on',on);if(j<COL.length)q.setAttribute('aria-pressed',on);else q.firstChild.style.setProperty('--c',S.color)})},pick=v=>{S.color=v;save();paint();mark()};
