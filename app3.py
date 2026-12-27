@@ -1,8 +1,8 @@
 # 화살표 카드 구성 + 색 고르기 앱 -> app3.html
 import base64,urllib.request
+from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
-old=open('app.src.html',encoding='utf-8').read()
-HELP=old[old.index('const memo={}'):old.index('function arrow(c)')]
+OUT=Path(__file__).with_name('app3.html')
 def font(n):
     u=f'https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-{n}.woff2'
     return 'data:font/woff2;base64,'+base64.b64encode(urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'}),timeout=60).read()).decode()
@@ -59,7 +59,12 @@ if(!/^#[0-9a-f]{6}$/i.test(S.color))S.color=COL[0][1];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const week=t=>t.h*(t.day?7:1),sum=a=>a.reduce((s,t)=>s+week(t),0),hr=h=>h===.5?'30분':h+'시간',when=t=>week(t)%3.5?'주 '+hr(week(t)):'하루 '+hr(week(t)/7),lab=t=>t.n+' '+when(t);
 const MAX=6,PRE=['숏폼','누워서 폰','게임','새벽 유튜브','5분만 더 자기','배달 앱 구경','장바구니 구경','넷플 고르기','나무위키 정주행','커뮤 눈팅','연프 몰아보기','술자리 2차'],PEN=['치킨 쏨','커피 돌림','프사 한 달 맡김','만 원씩 냄'];
-@@HELP@@
+const memo={};
+function m(c){if(memo[c])return memo[c];x.font='1000px P';x.textAlign='left';const r=x.measureText(c);return memo[c]={a:r.width/1000,l:-r.actualBoundingBoxLeft/1000,r:r.actualBoundingBoxRight/1000}}
+function lay(s){let p=0,end=0;const o=[];[...s].forEach((c,i)=>{if(c===' '){p+=.24;return}const g=m(c),one=c==='1';let q=one?p+.045-g.l:p;if(!i){q=-g.l;p=one?-.045:q}
+o.push([c,q]);end=q+g.r;p+=one?g.r-g.l+.09:g.a-(/\d/.test(c)?0:.012)});return{o,w:end||.01}}
+function text(s,px,y,z,c,al){const L=lay(s);px-=al==='r'?L.w*z:al==='c'?L.w*z/2:0;x.font=z+'px P';x.fillStyle=c;L.o.forEach(([ch,q])=>x.fillText(ch,px+q*z,y))}
+function two(s){const w=s.split(' ');let b=null;for(let i=1;i<w.length;i++){const a=[w.slice(0,i).join(' '),w.slice(i).join(' ')],v=Math.max(...a.map(t=>lay(t).w));if(!b||v<b.v)b={v,a}}return b?b.a:[s]}
 function arrow(c,b,h,col,flip){x.save();if(flip){x.translate(1080,2*c);x.rotate(Math.PI)}x.fillStyle=col;x.beginPath();[[-10,c-b],[790,c-b],[790,c-h],[1050,c],[790,c+h],[790,c+b],[-10,c+b]].forEach(p=>x.lineTo(...p));x.fill();x.restore()}
 // 비밀 목표는 이름 대신 막대로 그림. 길이로 짐작 못 하게 폭은 이름과 상관없이 정함
 // 한 줄 = 이름(n) 또는 막대(bar) + 시간(t). 시간은 이름의 TR배 크기로 옆에 붙음
@@ -141,4 +146,4 @@ size();if(window.visualViewport)visualViewport.onresize=()=>{fit();scrollTo(0,0)
 const boot=()=>{nm();render();booted=true};Promise.all([document.fonts.load('100px P','가1'),document.fonts.load('16px Q','가')]).then(boot,boot);
 </script></body></html>'''
 with ThreadPoolExecutor() as ex: f8,f5=ex.map(font,['8ExtraBold','5Medium'])
-open('app3.html','w',encoding='utf-8').write(T.replace('@@HELP@@',HELP).replace('@@F8@@',f8).replace('@@F5@@',f5))
+OUT.write_text(T.replace('@@F8@@',f8).replace('@@F5@@',f5),encoding='utf-8')
