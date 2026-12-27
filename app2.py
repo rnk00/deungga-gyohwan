@@ -2,6 +2,8 @@
 import base64,urllib.request
 old=open('app.src.html',encoding='utf-8').read()
 DRAW=old[old.index("const BG='#3d4047'"):old.index("const el=(t,c,s,f)")]
+assert DRAW.count('(474-gap')==1 and DRAW.count(" $('cv').setAttribute('aria-label'")==1
+DRAW=DRAW.replace('(474-gap','((S.pen?380:474)-gap').replace(" $('cv').setAttribute('aria-label'"," if(S.pen){const p='어기면 '+S.pen;text(p,60,1822,Math.min(76,WD/lay(p).w),N)}\n $('cv').setAttribute('aria-label'")
 def font(n):
     u=f'https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-{n}.woff2'
     return 'data:font/woff2;base64,'+base64.b64encode(urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'})).read()).decode()
@@ -28,10 +30,10 @@ header label{display:flex;align-items:center;min-width:0}#name{width:3.2em;heigh
 .item small{display:block;font:15px/1.4 Q;letter-spacing:0;padding-bottom:6px}
 .off .item small,.off .act{display:none}
 .act{display:flex;gap:18px;align-items:center;margin-top:auto;flex:none}.act button{font-size:16px}
-.save{background:#222c44;color:#f3ae72;font-family:P!important;font-size:20px!important;flex:1;min-height:56px;text-align:center}
+.pen{font-family:P;font-size:20px;margin-top:auto;flex:none}.words button{color:inherit}#give .words button{color:#f1ede6}.save{background:#222c44;color:#f3ae72;font-family:P!important;font-size:20px!important;flex:1;min-height:56px;text-align:center}
 .ask{font-size:17px;line-height:1.5;flex:none}.big{font-family:P;font-size:42px;line-height:1.25;width:100%;height:70px;border-bottom:4px solid;letter-spacing:-.02em;flex:none}
 .big::placeholder{color:inherit;opacity:.35}.call{font-family:P;font-size:30px;line-height:1.25;color:#f1ede6;width:100%;flex:none}
-.words{display:flex;flex-wrap:wrap;gap:0 18px;flex:none}.words button{font-family:P;font-size:28px;min-height:50px;color:#f1ede6}
+.words{display:flex;flex-wrap:wrap;gap:0 18px;flex:none}.words button{font-family:P;font-size:28px;min-height:50px}
 .step{display:flex;align-items:center;justify-content:space-between;flex:none;margin:6px 0}.step button{font:400 44px/1 P;width:64px;height:64px;text-align:center;border:3px solid;border-radius:50%}
 .step button:disabled{opacity:.3;cursor:default}.step output{font:400 46px/1 P;letter-spacing:-.02em}
 .seg{display:flex;gap:22px;flex:none}.seg button{font-size:18px;opacity:.6}.seg button[aria-pressed=true]{opacity:1;box-shadow:inset 0 -3px}.seg button:disabled{opacity:.25}
@@ -45,7 +47,7 @@ header label{display:flex;align-items:center;min-width:0}#name{width:3.2em;heigh
 <section class="half" id="get" aria-label="목표"><div class="arrow"><svg viewBox="0 0 1020 334" preserveAspectRatio="none" aria-hidden="true"><path d="M1020 70H260V0L0 167L260 334V264H1020Z" fill="#222c44"/></svg><b id="ta"></b></div><div class="body" id="tb"></div></section>
 <p id="say" aria-live="polite"></p></main><canvas id="cv" width="1080" height="1920" hidden></canvas>
 <script>
-const $=i=>document.getElementById(i),KEY='deungga2027-v2';let S={name:'',goals:[],gives:[]},ui=null,was=false,armed=false;
+const $=i=>document.getElementById(i),KEY='deungga2027-v2';let S={name:'',goals:[],gives:[],pen:''},ui=null,was=false,armed=false;
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.goals)&&Array.isArray(o.gives))S=o}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const week=t=>t.h*(t.day?7:1),sum=a=>a.reduce((s,t)=>s+week(t),0),hr=h=>h===.5?'30분':h+'시간',lab=t=>t.n+(t.day?' 하루 ':' 주 ')+hr(t.h);
@@ -80,12 +82,16 @@ function timeView(k,b){const a=arr(k),t=a[ui.i],h=el('div','item');h.style.fontS
  if(k==='give'){day.disabled=!t.day&&left()+week(t)<3.5;const l=left();note.textContent=l>0?`${hr(l)} 모자라`:l<0?`${hr(-l)} 넘었어`:'딱 맞아'}else note.textContent=t.day?`일주일이면 ${hr(week(t))}`:'';arrows();save()}
  seg.append(day,wk);s.append(mi,o,pl);const act=el('div','act'),ok=el('button',k==='get'?'save':'save','확인',()=>open(null));if(k==='give')ok.style.cssText='background:#f1ede6;color:#3d4047';
  act.append(el('button','','삭제',()=>{a.splice(ui.i,1);open(null)}),ok);act.style.marginTop='8px';b.append(seg,s,note,act);up()}
+const PEN=['치킨 쏨','커피 돌림','프사 한 달 맡김','만 원씩 냄'];
+function penView(b){const set=v=>{S.pen=v.trim().replace(/\s+/g,' ');open(null)};b.append(el('p','ask','어기면 뭐 할래?'));const w=el('div','words');w.style.color='#222c44';PEN.forEach(p=>w.append(el('button','',p,()=>set(p))));
+ const f=el('form'),i=el('input','big');i.style.cssText='font-size:28px;height:54px';i.placeholder='직접 입력';i.maxLength=14;i.value=S.pen||'';i.autocomplete='off';i.enterKeyHint='done';i.setAttribute('aria-label','어기면 할 것');f.style.flex='none';f.append(i);f.onsubmit=e=>{e.preventDefault();set(i.value)};
+ const a=el('div','act'),ok=el('button','','확인',()=>set(i.value));ok.style.marginLeft='auto';a.style.marginTop='6px';a.append(S.pen?el('button','','삭제',()=>set('')):el('button','','취소',()=>open(null)),ok);b.append(w,f,a);return null}
 function render(){if(!S.goals.length&&!ui){ui={k:'get',mode:'add'}}const k=ui&&ui.k;armed=false;$('app').className=k||'';const gb=$('gb'),tb=$('tb');gb.replaceChildren();tb.replaceChildren();gb.classList.toggle('off',k==='get');tb.classList.toggle('off',k==='give');let f;
  if(k==='give')f=ui.mode==='add'?addView(k,gb):timeView(k,gb);else{const n=S.gives.length;S.gives.forEach((t,i)=>gb.append(item('give',t,i,k?18:[0,40,36,28][n])));
  if(!k){const l=left();if(l>0&&n<3)gb.append(el('button','call',n?`+ ${hr(l)} 더 줄이기`:'대신 뭐 포기할래?',()=>open('give','add')));else if(l>0)gb.append(el('p','ask',`${hr(l)} 모자라. 위에 적은 걸 눌러서 늘려 봐`));else if(l<0)gb.append(el('p','ask',`${hr(-l)} 넘었어. 눌러서 줄여 봐`))}}
- if(k==='get')f=ui.mode==='add'?addView(k,tb):timeView(k,tb);else{const n=S.goals.length,H=$('app').clientHeight,L=S.goals.reduce((s,t)=>s+split(t.n).length,0),fit=k?(H*.32-($('give').querySelector('.arrow').offsetHeight+44))/(L*1.16):(H*.5-($('give').querySelector('.arrow').offsetHeight+94+n*31))/(L*1.14);S.goals.forEach((t,i)=>tb.append(item('get',t,i,Math.max(14,Math.min((k?[0,48,34,24]:[0,92,66,44])[n],fit)))));
- if(!k){const a=el('div','act');if(done())a.append(el('button','save','이미지 저장',shot));if(n<3)a.append(el('button','','+ 목표 추가',()=>open('get','add')));
- const r=el('button','','처음부터',()=>{if(!armed){armed=true;r.textContent='다 지울까?';return}S={name:'',goals:[],gives:[]};$('name').value='';nm();ui=null;was=false;save();render()});r.style.marginLeft='auto';a.append(r);tb.append(a)}}
+ if(k==='get')f=ui.mode==='pen'?penView(tb):ui.mode==='add'?addView(k,tb):timeView(k,tb);else{const n=S.goals.length,H=$('app').clientHeight,L=S.goals.reduce((s,t)=>s+split(t.n).length,0),fit=k?(H*.32-($('give').querySelector('.arrow').offsetHeight+44))/(L*1.16):(H*.5-($('give').querySelector('.arrow').offsetHeight+94+n*31+(done()?46:0)))/(L*1.14);S.goals.forEach((t,i)=>tb.append(item('get',t,i,Math.max(14,Math.min((k?[0,48,34,24]:[0,92,66,44])[n],fit)))));
+ if(!k){const a=el('div','act');if(done()){const p=el('button','pen',S.pen?'어기면 '+S.pen:'+ 어기면 뭐 할래?',()=>open('get','pen'));tb.append(p);a.style.marginTop='0'}if(done())a.append(el('button','save','이미지 저장',shot));if(n<3)a.append(el('button','','+ 목표 추가',()=>open('get','add')));
+ const r=el('button','','처음부터',()=>{if(!armed){armed=true;r.textContent='다 지울까?';return}S={name:'',goals:[],gives:[],pen:''};$('name').value='';nm();ui=null;was=false;save();render()});r.style.marginLeft='auto';a.append(r);tb.append(a)}}
  arrows();save();const d=!k&&done();if(d&&!was){$('app').classList.add('pop');$('say').textContent='교환 성립'}if(!k)was=!!d;if(f&&booted)f.focus({preventScroll:true})}
 function shot(){draw();$('cv').toBlob(async b=>{const f=new File([b],'등가교환-2027.png',{type:'image/png'});
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
