@@ -25,6 +25,7 @@ section{position:relative;flex:none;overflow:hidden;transition:height .35s cubic
 .lab{font:21px/28px P;letter-spacing:-.02em;flex:none}.item{display:block;flex:none;font-family:P;line-height:1.14;white-space:nowrap;min-height:0;letter-spacing:-.012em}.item small{display:block;font:14px/20px Q;letter-spacing:0}
 .call{font:26px/40px P;letter-spacing:-.02em;color:#1b1c1f;flex:none;white-space:nowrap}
 #band{display:block;width:100%;height:100%;text-align:center;font-family:P;letter-spacing:-.02em;white-space:nowrap}
+.more{font-size:17px;height:44px;flex:none;align-self:flex-end}
 .ask{font-size:17px;line-height:1.5;flex:none}.big{font-family:P;font-size:42px;line-height:1.25;width:100%;height:66px;border-bottom:4px solid;letter-spacing:-.02em}.big.s{font-size:28px;height:54px}
 .big::placeholder{color:inherit;opacity:.4}form{flex:none}
 .bar{display:grid;place-items:center;height:.86em;margin:.14em 0 .14em auto;background:currentColor}.bar span{font-size:.56em;line-height:1;color:var(--a)}
@@ -108,6 +109,7 @@ function timeView(k,b){const a=arr(k),t=a[ui.i],h=el('div','item');h.style.fontS
 // 화살표 안에 항목을 채움. h는 이 화살표의 높이
 function items(k,b,h,mini){const a=arr(k),w=wid()*.72-22,room=h*.774-12-(mini||!a.length?0:28);let extra=0,cap=0,tail=null;
  if(k==='give'&&!mini&&!a.length){extra=40;tail=el('button','call','대신 뭐 포기할래?',()=>open('give','add'))}
+ if(k==='get'&&!mini&&a.length&&a.length<3){extra=44;tail=el('button','more','+ 목표 추가',()=>open('get','add'))}
  const many=k==='give'&&a.length>3,ls=many?[pack(a.map(t=>t.n),w,room)]:a.map((t,i)=>k==='get'?t.hide?[bar(i)]:(w/lay(t.n).w<34?two(t.n):[t.n]):[lab(t)]),n=ls.flat().length;if(k==='get'&&!mini&&a.length<3&&H>600)cap=20;
  const z=Math.max(12,Math.min(mini?22:k==='get'?58:42,(room-extra-cap*a.length)/(n*1.14),...ls.flat().map(s=>w/w_(s)*.97)));
  if(a.length&&!mini)b.append(put(el('p','lab'),hr(sum(a))+(k==='get'?' 구해요':' 있어요')));
@@ -119,7 +121,7 @@ function render(){if(!S.goals.length&&!(ui&&ui.k==='get'))ui={k:'get',mode:'add'
  else if(d){const p=S.pen?'어기면 '+S.pen:'+ 어기면 뭐 할래?',q=el('button','',p,()=>open('pen'));q.id='band';q.style.fontSize=Math.min(S.pen?34:24,(wid()-44)/lay(p).w)+'px';b.style.padding='0';b.append(q)}if(s==='pen'&&!d)b.style.padding=''});
  const c=$('ctl');c.replaceChildren();c.hidden=!!k;if(!k){if(d){const r=el('div','cols');r.setAttribute('role','group');r.setAttribute('aria-label','색');const mark=()=>{let hit=false;[...r.children].forEach((q,j)=>{const on=j<COL.length?COL[j][1]===S.color:!hit;hit=hit||on;q.classList.toggle('on',on);if(j<COL.length)q.setAttribute('aria-pressed',on);else q.firstChild.style.setProperty('--c',S.color)})},pick=v=>{S.color=v;save();paint();mark()};
  COL.forEach(v=>{const e=el('button','',null,()=>pick(v[1])),o=el('i');o.style.setProperty('--c',v[1]);e.append(o);e.setAttribute('aria-label',v[0]);r.append(e)});const w=el('label'),q=el('input');q.type='color';q.value=S.color;q.setAttribute('aria-label','색 직접 고르기');q.oninput=()=>pick(q.value);w.append(el('i'),q);r.append(w);mark();c.append(r)}
- const a=el('div','act');if(d)a.append(el('button','ok','이미지 저장',shot));if(S.goals.length<3)a.append(el('button','','+ 목표 추가',()=>open('get','add')));
+ const a=el('div','act');if(d)a.append(el('button','ok','이미지 저장',shot));
  const r=el('button','','처음부터',()=>{if(!armed){armed=true;r.textContent='다 지울까?';return}S=fresh();$('name').value='';nm();ui=null;was=false;save();render()});r.style.marginLeft='auto';a.append(r);c.append(a)}
  fill();save();$('app').classList.toggle('pop',!!(d&&!was));if(d&&!was)$('say').textContent='교환 성립';if(!k)was=!!d;if(f&&booted)f.focus({preventScroll:true})}
 function shot(){draw();$('cv').toBlob(async b=>{const f=new File([b],'등가교환-2027.png',{type:'image/png'});
