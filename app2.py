@@ -40,9 +40,9 @@ header label{display:flex;align-items:center;min-width:0}#name{width:3.2em;heigh
 @media(prefers-reduced-motion:reduce){#app,#fill{transition:none}}
 @media(max-height:640px){.arrow{height:64px}.arrow b{font-size:28px}header{padding-top:6px;font-size:17px}}
 </style></head><body><main id="app">
-<section class="half" id="give" aria-label="내놓을 것"><header><label><input id="name" maxlength="8" placeholder="이름" aria-label="이름" autocomplete="off"><span>의 2027</span></label><span>등가교환</span></header><div class="body" id="gb"></div>
+<section class="half" id="give" aria-label="포기할 것"><header><label><input id="name" maxlength="8" placeholder="이름" aria-label="이름" autocomplete="off"><span>의 2027</span></label><span>등가교환</span></header><div class="body" id="gb"></div>
 <div class="arrow"><svg viewBox="0 0 1020 334" preserveAspectRatio="none" aria-hidden="true"><clipPath id="c"><rect id="fill" width="0" height="334"/></clipPath><path d="M0 70H760V0L1020 167L760 334V264H0Z" fill="#969a9f" opacity=".22"/><path clip-path="url(#c)" d="M0 70H760V0L1020 167L760 334V264H0Z" fill="#969a9f"/></svg><b id="ga"></b></div></section>
-<section class="half" id="get" aria-label="얻을 것"><div class="arrow"><svg viewBox="0 0 1020 334" preserveAspectRatio="none" aria-hidden="true"><path d="M1020 70H260V0L0 167L260 334V264H1020Z" fill="#222c44"/></svg><b id="ta"></b></div><div class="body" id="tb"></div></section>
+<section class="half" id="get" aria-label="목표"><div class="arrow"><svg viewBox="0 0 1020 334" preserveAspectRatio="none" aria-hidden="true"><path d="M1020 70H260V0L0 167L260 334V264H1020Z" fill="#222c44"/></svg><b id="ta"></b></div><div class="body" id="tb"></div></section>
 <p id="say" aria-live="polite"></p></main><canvas id="cv" width="1080" height="1920" hidden></canvas>
 <script>
 const $=i=>document.getElementById(i),KEY='deungga2027-v2';let S={name:'',goals:[],gives:[]},ui=null,was=false,armed=false;
@@ -62,14 +62,14 @@ function arrows(){const n=sum(S.goals),g=sum(S.gives);$('fill').setAttribute('wi
 const wid=()=>Math.min(480,innerWidth)-46,split=t=>wid()/lay(t).w<40?two(t):[t];
 function item(k,t,i,cap){const w=wid(),ls=k==='get'?split(t.n):[lab(t)];
  const e=el('button','item',null,()=>open(k,'time',i));e.style.fontSize=Math.min(cap,...ls.map(s=>w/lay(s).w*.97))+'px';ls.forEach(s=>{const d=el('div');put(d,s);e.append(d)});
- if(k==='get')e.append(el('small','',(t.day?'매일 ':'일주일에 ')+hr(t.h)));e.setAttribute('aria-label',lab(t)+', 고치기');return e}
+ if(k==='get')e.append(el('small','',(t.day?'매일 ':'일주일에 ')+hr(t.h)));e.setAttribute('aria-label',lab(t)+', 수정');return e}
 function limit(k,t){if(k==='get')return t.day?12:40;const r=left()+week(t);return t.day?Math.min(12,Math.floor(r/7*2)/2):Math.min(40,r)}
 function open(k,mode,i){ui=k?{k,mode,i}:null;render()}
 function add(k,v){v=v.trim().replace(/\s+/g,' ');const a=arr(k);if(!v){open(null);return}const j=a.findIndex(t=>t.n===v);if(j>=0){open(k,'time',j);return}if(a.length>=3)return;
  let t={n:v,day:true,h:1};if(k==='give'){const r=left();if(r<.5){open(null);return}if(r<7)t={n:v,day:false,h:Math.min(r,40)}}a.push(t);open(k,'time',a.length-1)}
-function addView(k,b){b.append(el('p','ask',k==='get'?'2027년에 뭘 얻고 싶어?':`${hr(left())}어치, 뭘 내놓을래?`));
+function addView(k,b){b.append(el('p','ask',k==='get'?'2027년엔 뭐 할 거야?':`일주일에 ${hr(left())}, 뭘 줄여서 만들래?`));
  if(k==='give'){const w=el('div','words');PRE.filter(p=>!S.gives.some(t=>t.n===p)).forEach(p=>w.append(el('button','',p,()=>add(k,p))));b.append(w)}
- const f=el('form'),i=el('input','big');i.placeholder=k==='get'?'토익 900':'직접 적기';if(k==='give')i.style.cssText='font-size:28px;height:54px';i.maxLength=16;i.enterKeyHint='done';i.autocomplete='off';i.setAttribute('aria-label',k==='get'?'얻을 것':'내놓을 것');f.append(i);f.style.flex='none';
+ const f=el('form'),i=el('input','big');i.placeholder=k==='get'?'토익 900':'직접 입력';if(k==='give')i.style.cssText='font-size:28px;height:54px';i.maxLength=16;i.enterKeyHint='done';i.autocomplete='off';i.setAttribute('aria-label',k==='get'?'목표':'포기할 것');f.append(i);f.style.flex='none';
  const a=el('div','act'),ok=el('button','','다음',()=>add(k,i.value));if(arr(k).length||k==='give')a.append(el('button','','취소',()=>open(null)));ok.style.marginLeft='auto';ok.hidden=true;a.append(ok);a.style.marginTop='6px';
  i.oninput=()=>ok.hidden=!i.value.trim();f.onsubmit=e=>{e.preventDefault();if(i.value.trim())add(k,i.value)};b.append(f,a);return k==='get'?i:null}
 function timeView(k,b){const a=arr(k),t=a[ui.i],h=el('div','item');h.style.fontSize=Math.min(40,(Math.min(480,innerWidth)-46)/lay(t.n).w*.97)+'px';put(h,t.n);b.append(h);
@@ -77,15 +77,15 @@ function timeView(k,b){const a=arr(k),t=a[ui.i],h=el('div','item');h.style.fontS
  const day=el('button','','매일',()=>{t.day=true;t.h=Math.min(1,limit(k,t));up()}),wk=el('button','','일주일에',()=>{if(t.day){t.day=false;t.h=1;t.h=k==='get'?3:Math.min(3,limit(k,t))}up()});
  mi.onclick=()=>{t.h=Math.max(.5,t.h-.5);up()};pl.onclick=()=>{t.h=Math.min(Math.max(.5,limit(k,t)),t.h+.5);up()};
  function up(){const L=limit(k,t);num(o,hr(t.h));mi.disabled=t.h<=.5;pl.disabled=t.h>=L;day.setAttribute('aria-pressed',t.day);wk.setAttribute('aria-pressed',!t.day);
- if(k==='give'){day.disabled=!t.day&&left()+week(t)<3.5;const l=left();note.textContent=l>0?`${hr(l)} 남음`:l<0?`${hr(-l)} 넘침`:'딱 맞음'}else note.textContent=t.day?`일주일이면 ${hr(week(t))}`:'';arrows();save()}
- seg.append(day,wk);s.append(mi,o,pl);const act=el('div','act'),ok=el('button',k==='get'?'save':'save','됐어',()=>open(null));if(k==='give')ok.style.cssText='background:#f1ede6;color:#3d4047';
- act.append(el('button','','빼기',()=>{a.splice(ui.i,1);open(null)}),ok);act.style.marginTop='8px';b.append(seg,s,note,act);up()}
+ if(k==='give'){day.disabled=!t.day&&left()+week(t)<3.5;const l=left();note.textContent=l>0?`${hr(l)} 모자라`:l<0?`${hr(-l)} 넘었어`:'딱 맞아'}else note.textContent=t.day?`일주일이면 ${hr(week(t))}`:'';arrows();save()}
+ seg.append(day,wk);s.append(mi,o,pl);const act=el('div','act'),ok=el('button',k==='get'?'save':'save','확인',()=>open(null));if(k==='give')ok.style.cssText='background:#f1ede6;color:#3d4047';
+ act.append(el('button','','삭제',()=>{a.splice(ui.i,1);open(null)}),ok);act.style.marginTop='8px';b.append(seg,s,note,act);up()}
 function render(){if(!S.goals.length&&!ui){ui={k:'get',mode:'add'}}const k=ui&&ui.k;armed=false;$('app').className=k||'';const gb=$('gb'),tb=$('tb');gb.replaceChildren();tb.replaceChildren();gb.classList.toggle('off',k==='get');tb.classList.toggle('off',k==='give');let f;
  if(k==='give')f=ui.mode==='add'?addView(k,gb):timeView(k,gb);else{const n=S.gives.length;S.gives.forEach((t,i)=>gb.append(item('give',t,i,k?18:[0,40,36,28][n])));
- if(!k){const l=left();if(l>0&&n<3)gb.append(el('button','call',n?`${hr(l)} 더 내놓기`:'그럼 뭘 내놓을래?',()=>open('give','add')));else if(l>0)gb.append(el('p','ask',`${hr(l)} 모자람. 위에서 눌러 늘리기`));else if(l<0)gb.append(el('p','ask',`${hr(-l)} 넘침. 눌러서 줄이기`))}}
+ if(!k){const l=left();if(l>0&&n<3)gb.append(el('button','call',n?`+ ${hr(l)} 더 줄이기`:'대신 뭐 포기할래?',()=>open('give','add')));else if(l>0)gb.append(el('p','ask',`${hr(l)} 모자라. 위에 적은 걸 눌러서 늘려 봐`));else if(l<0)gb.append(el('p','ask',`${hr(-l)} 넘었어. 눌러서 줄여 봐`))}}
  if(k==='get')f=ui.mode==='add'?addView(k,tb):timeView(k,tb);else{const n=S.goals.length,H=$('app').clientHeight,L=S.goals.reduce((s,t)=>s+split(t.n).length,0),fit=k?(H*.32-($('give').querySelector('.arrow').offsetHeight+44))/(L*1.16):(H*.5-($('give').querySelector('.arrow').offsetHeight+94+n*31))/(L*1.14);S.goals.forEach((t,i)=>tb.append(item('get',t,i,Math.max(14,Math.min((k?[0,48,34,24]:[0,92,66,44])[n],fit)))));
- if(!k){const a=el('div','act');if(done())a.append(el('button','save','이미지 저장',shot));if(n<3)a.append(el('button','','+ 더 얻기',()=>open('get','add')));
- const r=el('button','','처음부터',()=>{if(!armed){armed=true;r.textContent='진짜 지울까?';return}S={name:'',goals:[],gives:[]};$('name').value='';nm();ui=null;was=false;save();render()});r.style.marginLeft='auto';a.append(r);tb.append(a)}}
+ if(!k){const a=el('div','act');if(done())a.append(el('button','save','이미지 저장',shot));if(n<3)a.append(el('button','','+ 목표 추가',()=>open('get','add')));
+ const r=el('button','','처음부터',()=>{if(!armed){armed=true;r.textContent='다 지울까?';return}S={name:'',goals:[],gives:[]};$('name').value='';nm();ui=null;was=false;save();render()});r.style.marginLeft='auto';a.append(r);tb.append(a)}}
  arrows();save();const d=!k&&done();if(d&&!was){$('app').classList.add('pop');$('say').textContent='교환 성립'}if(!k)was=!!d;if(f&&booted)f.focus({preventScroll:true})}
 function shot(){draw();$('cv').toBlob(async b=>{const f=new File([b],'등가교환-2027.png',{type:'image/png'});
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
