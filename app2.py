@@ -24,7 +24,7 @@ header label{display:flex;align-items:center;min-width:0}#name{width:3.2em;heigh
 .arrow svg{position:absolute;inset:0;width:100%;height:100%}.arrow b{position:absolute;inset:0;display:grid;place-items:center;font:400 38px/1 P}
 #give .arrow b{padding-left:22px;color:#3d4047}#get .arrow b{padding-right:22px;color:#f3ae72}
 #fill{transition:width .45s cubic-bezier(.3,.8,.3,1)}
-.item{display:block;font-family:P;line-height:1.12;letter-spacing:-.012em;white-space:nowrap;width:100%;min-height:0;padding:2px 0}
+.item{display:block;flex:none;font-family:P;line-height:1.12;letter-spacing:-.012em;white-space:nowrap;width:100%;min-height:0;padding:2px 0}
 .item small{display:block;font:15px/1.4 Q;letter-spacing:0;padding-bottom:6px}
 .off .item small,.off .act{display:none}
 .act{display:flex;gap:18px;align-items:center;margin-top:auto;flex:none}.act button{font-size:16px}
@@ -59,7 +59,8 @@ function nm(){$('name').style.width=(lay($('name').value||'이름').w+.12)+'em'}
 function size(){const v=visualViewport;$('app').style.setProperty('--h',(v?Math.round(v.height):innerHeight)+'px')}
 function arrows(){const n=sum(S.goals),g=sum(S.gives);$('fill').setAttribute('width',0);$('fill').style.width=(n?Math.min(1,g/n):0)*1020+'px';num($('ga'),g?hr(g):'');num($('ta'),n?hr(n):'');
  $('ga').style.color=n&&g/n<.62?'#f1ede6':''}
-function item(k,t,i,cap){const w=Math.min(480,innerWidth)-46,txt=k==='get'?t.n:lab(t);let ls=[txt];if(k==='get'&&w/lay(txt).w<40)ls=two(txt);
+const wid=()=>Math.min(480,innerWidth)-46,split=t=>wid()/lay(t).w<40?two(t):[t];
+function item(k,t,i,cap){const w=wid(),ls=k==='get'?split(t.n):[lab(t)];
  const e=el('button','item',null,()=>open(k,'time',i));e.style.fontSize=Math.min(cap,...ls.map(s=>w/lay(s).w*.97))+'px';ls.forEach(s=>{const d=el('div');put(d,s);e.append(d)});
  if(k==='get')e.append(el('small','',(t.day?'매일 ':'일주일에 ')+hr(t.h)));e.setAttribute('aria-label',lab(t)+', 고치기');return e}
 function limit(k,t){if(k==='get')return t.day?12:40;const r=left()+week(t);return t.day?Math.min(12,Math.floor(r/7*2)/2):Math.min(40,r)}
@@ -70,7 +71,7 @@ function addView(k,b){b.append(el('p','ask',k==='get'?'2027년에 뭘 얻고 싶
  if(k==='give'){const w=el('div','words');PRE.filter(p=>!S.gives.some(t=>t.n===p)).forEach(p=>w.append(el('button','',p,()=>add(k,p))));b.append(w)}
  const f=el('form'),i=el('input','big');i.placeholder=k==='get'?'토익 900':'직접 적기';if(k==='give')i.style.cssText='font-size:28px;height:54px';i.maxLength=16;i.enterKeyHint='done';i.autocomplete='off';i.setAttribute('aria-label',k==='get'?'얻을 것':'내놓을 것');f.append(i);f.style.flex='none';
  const a=el('div','act'),ok=el('button','','다음',()=>add(k,i.value));if(arr(k).length||k==='give')a.append(el('button','','취소',()=>open(null)));ok.style.marginLeft='auto';ok.hidden=true;a.append(ok);a.style.marginTop='6px';
- i.oninput=()=>ok.hidden=!i.value.trim();f.onsubmit=e=>{e.preventDefault();if(i.value.trim())add(k,i.value)};b.append(f,a);return i}
+ i.oninput=()=>ok.hidden=!i.value.trim();f.onsubmit=e=>{e.preventDefault();if(i.value.trim())add(k,i.value)};b.append(f,a);return k==='get'?i:null}
 function timeView(k,b){const a=arr(k),t=a[ui.i],h=el('div','item');h.style.fontSize=Math.min(40,(Math.min(480,innerWidth)-46)/lay(t.n).w*.97)+'px';put(h,t.n);b.append(h);
  const seg=el('div','seg'),s=el('div','step'),mi=el('button','','−'),pl=el('button','','+'),o=el('output'),note=el('p','ask');mi.setAttribute('aria-label','30분 줄이기');pl.setAttribute('aria-label','30분 늘리기');
  const day=el('button','','매일',()=>{t.day=true;t.h=Math.min(1,limit(k,t));up()}),wk=el('button','','일주일에',()=>{if(t.day){t.day=false;t.h=1;t.h=k==='get'?3:Math.min(3,limit(k,t))}up()});
@@ -82,7 +83,7 @@ function timeView(k,b){const a=arr(k),t=a[ui.i],h=el('div','item');h.style.fontS
 function render(){if(!S.goals.length&&!ui){ui={k:'get',mode:'add'}}const k=ui&&ui.k;armed=false;$('app').className=k||'';const gb=$('gb'),tb=$('tb');gb.replaceChildren();tb.replaceChildren();gb.classList.toggle('off',k==='get');tb.classList.toggle('off',k==='give');let f;
  if(k==='give')f=ui.mode==='add'?addView(k,gb):timeView(k,gb);else{const n=S.gives.length;S.gives.forEach((t,i)=>gb.append(item('give',t,i,k?18:[0,40,36,28][n])));
  if(!k){const l=left();if(l>0&&n<3)gb.append(el('button','call',n?`${hr(l)} 더 내놓기`:'그럼 뭘 내놓을래?',()=>open('give','add')));else if(l>0)gb.append(el('p','ask',`${hr(l)} 모자람. 위에서 눌러 늘리기`));else if(l<0)gb.append(el('p','ask',`${hr(-l)} 넘침. 눌러서 줄이기`))}}
- if(k==='get')f=ui.mode==='add'?addView(k,tb):timeView(k,tb);else{const n=S.goals.length,q=Math.min(1,innerHeight/780);S.goals.forEach((t,i)=>tb.append(item('get',t,i,(k?[0,48,34,24]:[0,92,66,44])[n]*q)));
+ if(k==='get')f=ui.mode==='add'?addView(k,tb):timeView(k,tb);else{const n=S.goals.length,H=$('app').clientHeight,L=S.goals.reduce((s,t)=>s+split(t.n).length,0),fit=k?(H*.32-($('give').querySelector('.arrow').offsetHeight+44))/(L*1.16):(H*.5-($('give').querySelector('.arrow').offsetHeight+94+n*31))/(L*1.14);S.goals.forEach((t,i)=>tb.append(item('get',t,i,Math.max(14,Math.min((k?[0,48,34,24]:[0,92,66,44])[n],fit)))));
  if(!k){const a=el('div','act');if(done())a.append(el('button','save','이미지 저장',shot));if(n<3)a.append(el('button','','+ 더 얻기',()=>open('get','add')));
  const r=el('button','','처음부터',()=>{if(!armed){armed=true;r.textContent='진짜 지울까?';return}S={name:'',goals:[],gives:[]};$('name').value='';nm();ui=null;was=false;save();render()});r.style.marginLeft='auto';a.append(r);tb.append(a)}}
  arrows();save();const d=!k&&done();if(d&&!was){$('app').classList.add('pop');$('say').textContent='교환 성립'}if(!k)was=!!d;if(f&&booted)f.focus({preventScroll:true})}
@@ -90,7 +91,7 @@ function shot(){draw();$('cv').toBlob(async b=>{const f=new File([b],'등가교�
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
  const u=URL.createObjectURL(b),l=el('a');l.href=u;l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),5000);$('say').textContent='저장했어';const s=document.querySelector('#get .save');if(s){s.textContent='저장했어';setTimeout(()=>s.textContent='이미지 저장',1800)}})}
 $('name').value=S.name;$('name').oninput=()=>{nm();S.name=$('name').value.trim();save()};$('name').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)e.target.blur()};
-let booted=false;size();if(window.visualViewport)visualViewport.onresize=()=>{size();scrollTo(0,0)};onresize=size;
+let booted=false;size();if(window.visualViewport)visualViewport.onresize=()=>{size();scrollTo(0,0)};onresize=()=>{size();if(!ui&&booted)render()};
 const boot=()=>{nm();render();booted=true};Promise.all([document.fonts.load('100px P','가1'),document.fonts.load('16px Q','가')]).then(boot,boot);
 </script></body></html>'''
 open('app2.html','w',encoding='utf-8').write(T.replace('@@DRAW@@',DRAW).replace('@@F8@@',font('8ExtraBold')).replace('@@F5@@',font('5Medium')))
