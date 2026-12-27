@@ -1,0 +1,84 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>2027 등가교환</title>
+<style>@font-face{font-family:P;src:url(@@FONT@@)}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+html,body{height:100%}body{background:#2b2d32;color:#222c44;font-family:P,"Malgun Gothic",sans-serif;font-size:17px}
+button,input{font:inherit;color:inherit;border:0;border-radius:6px}button{cursor:pointer;min-height:44px;padding:0 14px}
+button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#app{max-width:480px;height:100dvh;margin:auto;display:flex;flex-direction:column}
+#view{flex:0 1 42dvh;min-height:180px;display:flex;justify-content:center;padding:12px;background:#2b2d32}
+#view canvas{height:100%;aspect-ratio:9/16}
+#panel{flex:1 1 0;min-height:0;overflow:auto;padding:20px;background:#f3ae72}
+#app.give #panel,#app.give nav{background:#969a9f}
+#app.done #view{flex:1 1 0}#app.done #panel{flex:none}
+h1{font-size:24px;line-height:1.3;margin-bottom:14px;font-weight:400}
+form{display:flex;gap:8px}input{flex:1;min-width:0;height:48px;padding:0 14px;background:#fff}
+.dark{background:#222c44;color:#fff}.lite{background:#fff}
+ul{list-style:none;padding:0;margin-top:12px;display:grid;gap:8px}
+li{background:#ffffff70;border-radius:6px;padding:8px 8px 8px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+li b{flex:1;min-width:120px;font-weight:400;overflow-wrap:anywhere}
+.time{display:flex;align-items:center;gap:6px;width:100%}.time output{flex:1;text-align:center;font-size:20px}
+.time button{padding:0 12px;min-width:44px}.x{background:none;min-width:44px}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#msg{min-height:26px;margin-top:12px;line-height:1.5}
+nav{display:flex;gap:8px;padding:12px 20px 20px;background:#f3ae72}nav button{flex:1;min-height:52px}#back{flex:0 0 88px}
+</style></head><body><div id="app"><div id="view"><canvas id="cv" width="1080" height="1920" role="img"></canvas></div>
+<section id="panel"><h1 id="q"></h1><div id="chips"></div><form id="f"><input id="in" autocomplete="off" aria-labelledby="q"><button class="dark" id="add">추가</button></form><ul id="list"></ul><p id="msg" aria-live="polite"></p></section>
+<nav><button class="lite" id="back">이전</button><button class="dark" id="next">다음</button></nav></div>
+<script>
+const $=i=>document.getElementById(i),KEY='deungga2027';
+const fresh=()=>({step:0,name:'',goals:[],gives:[]});let S=fresh();
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.goals)&&Array.isArray(o.gives))S=o}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const week=t=>t.h*(t.day?7:1),sum=a=>a.reduce((s,t)=>s+week(t),0);
+const hr=h=>h===.5?'30분':h+'시간',lab=t=>t.n+(t.day?' 하루 ':' 주 ')+hr(t.h);
+const PRE=['릴스','낮잠','웹툰','게임','넷플릭스','배달 앱 구경'];
+const BG='#3d4047',DU='#969a9f',W='#f1ede6',O='#f3ae72',N='#222c44',WD=960,x=$('cv').getContext('2d');
+const memo={};
+function m(c){if(memo[c])return memo[c];x.font='1000px P';x.textAlign='left';const r=x.measureText(c);return memo[c]={a:r.width/1000,l:-r.actualBoundingBoxLeft/1000,r:r.actualBoundingBoxRight/1000}}
+function lay(s){let p=0,end=0;const o=[];[...s].forEach((c,i)=>{if(c===' '){p+=.24;return}const g=m(c),one=c==='1';let q=one?p+.045-g.l:p;if(!i){q=-g.l;p=one?-.045:q}
+o.push([c,q]);end=q+g.r;p+=one?g.r-g.l+.09:g.a-(/\d/.test(c)?0:.012)});return{o,w:end||.01}}
+function text(s,px,y,z,c,al){const L=lay(s);px-=al==='r'?L.w*z:al==='c'?L.w*z/2:0;x.font=z+'px P';x.fillStyle=c;L.o.forEach(([ch,q])=>x.fillText(ch,px+q*z,y))}
+function two(s){const w=s.split(' ');let b=null;for(let i=1;i<w.length;i++){const a=[w.slice(0,i).join(' '),w.slice(i).join(' ')],v=Math.max(...a.map(t=>lay(t).w));if(!b||v<b.v)b={v,a}}return b?b.a:[s]}
+function arrow(c){x.fillStyle=c;x.beginPath();[[-10,690],[760,690],[760,620],[1020,787],[760,954],[760,884],[-10,884]].forEach(p=>x.lineTo(...p));x.fill()}
+function draw(){
+ x.setTransform(1,0,0,1,0,0);x.fillStyle=BG;x.fillRect(0,0,1080,960);x.fillStyle=O;x.fillRect(0,960,1080,960);arrow(DU);
+ x.save();x.translate(1080,1920);x.rotate(Math.PI);arrow(N);x.restore();
+ const who=(S.name?S.name+'의 ':'')+'2027';text(who,60,216,Math.min(66,600/lay(who).w),W);text('등가교환',1020,216,66,W,'r');
+ [[S.gives,850,BG],[S.goals,1196,O]].forEach(([a,y,c])=>{const t=sum(a)+'시간';text(t,540,y,Math.min(170,560/lay(t).w),c,'c')});
+ const g=S.gives.map(lab),n=g.length,z0=[0,130,108,82][n],ld=[0,0,126,96][n];
+ g.forEach((t,i)=>text(t,60,(n===3?564:552)-(n-1-i)*ld,Math.min(z0,WD/lay(t).w),DU));
+ let r=[];S.goals.forEach(t=>r.push(...(WD/lay(t.n).w<130?two(t.n):[t.n])));
+ if(r.length){const gap=[0,0,76,56,44,36,30][r.length],zs=r.map(t=>Math.min(330,WD/lay(t).w)),k=Math.min(1,(474-gap*(r.length-1))/zs.reduce((s,z)=>s+z*.76,0));let y=1336;
+ r.forEach((t,i)=>{const z=zs[i]*k;y+=z*.76;text(t,60,y,z,N);y+=gap})}
+ $('cv').setAttribute('aria-label',`얻을 것 ${S.goals.map(t=>t.n).join(', ')||'없음'}. 내놓을 것 ${g.join(', ')||'없음'}`)}
+const el=(t,c,s,f)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=s;if(f)e.onclick=f;return e};
+function row(a,t,i,time){const li=el('li','','');li.append(el('b','',t.n));const d=el('button','x','빼기',()=>{a.splice(i,1);go()});d.type='button';d.setAttribute('aria-label',t.n+' 빼기');li.append(d);
+ if(time){const b=el('div','time',''),u=el('button','lite',t.day?'매일':'일주일에',()=>{t.day=!t.day;t.h=Math.min(t.h,t.day?12:40);go()});u.setAttribute('aria-label',t.n+' 매일과 일주일 바꾸기, 지금 '+u.textContent);
+ const s=(q,v,w)=>{const e=el('button','lite',q,()=>{t.h=Math.min(t.day?12:40,Math.max(.5,t.h+v));go()});e.setAttribute('aria-label',t.n+' 30분 '+w);return e};
+ b.append(u,s('−',-.5,'줄이기'),el('output','',hr(t.h)),s('+',.5,'늘리기'));li.append(b)}return li}
+let armed=false;
+function go(){const st=S.step,a=st===2?S.gives:S.goals,need=sum(S.goals),got=sum(S.gives),left=need-got;armed=false;
+ $('app').className=['','','give','done'][st];$('q').textContent=['2027년에 뭘 얻고 싶어?','얼마나 시간을 들일까?',`그럼 ${need}시간어치, 뭘 내놓을래?`,'교환 성립'][st];
+ $('f').hidden=st===1;$('add').hidden=st===3;$('in').maxLength=st===3?8:16;$('in').placeholder=['예: 토익 900','','직접 적기','이름'][st];if(st===3)$('in').value=S.name;
+ const full=st!==3&&a.length>=3;$('in').disabled=$('add').disabled=full;
+ $('chips').replaceChildren(...(st===2&&!full?PRE.filter(p=>!a.some(t=>t.n===p)).map(p=>el('button','lite',p,()=>add(p))):[]));
+ $('list').replaceChildren(...(st===3?[]:a.map((t,i)=>row(a,t,i,st>0))));
+ let s='',ok=true;
+ if(st===0){ok=a.length>0;s=full?'목표는 3개까지 넣을 수 있어.':''}
+ if(st===1){ok=a.length>0;s=ok?`일주일에 모두 ${need}시간`:'이전으로 가서 얻을 것을 적어 줘.'}
+ if(st===2){ok=a.length>0&&left===0;s=left>0?`${hr(left)} 더 내놔야 해.`:left<0?`${hr(-left)} 넘쳤어.`:'딱 맞아.'}
+ $('msg').textContent=s;
+ if(st===2&&a.length&&left!==0){const l=a[a.length-1],v=week(l)+left;if(v>=.5&&v<=40){const b=el('button','lite',`${l.n} 주 ${hr(v)}으로 맞추기`,()=>{l.day=false;l.h=v;go()});$('msg').append(document.createElement('br'),b)}else if(left>0&&full)$('msg').append(' 이전으로 가서 목표를 줄여도 돼.')}
+ $('back').textContent=st===3?'고치기':'이전';$('back').hidden=st===0&&!S.goals.length;if(st===0)$('back').textContent='비우기';
+ $('next').textContent=st===3?'이미지 저장':'다음';$('next').disabled=!ok;draw();save()}
+function add(v){const a=S.step===2?S.gives:S.goals;v=v.trim().replace(/\s+/g,' ');if(!v||a.length>=3)return;if(a.some(t=>t.n===v)){$('msg').textContent='이미 넣었어.';return}
+ a.push({n:v,day:false,h:S.step===2?Math.min(40,Math.max(.5,Math.min(3,sum(S.goals)-sum(S.gives)))):3});$('in').value='';go()}
+$('f').onsubmit=e=>{e.preventDefault();if(S.step!==3)add($('in').value)};
+$('in').oninput=()=>{if(S.step===3){S.name=$('in').value.trim();draw();save()}};
+$('back').onclick=()=>{if(S.step===0){if(!armed){armed=true;$('back').textContent='진짜?';return}S=fresh()}else S.step--;$('in').value='';go();$('panel').scrollTop=0};
+$('next').onclick=()=>{if(S.step<3){if(S.step===0&&$('in').value.trim()&&S.goals.length<3)add($('in').value);S.step++;$('in').value='';go();$('panel').scrollTop=0;return}
+ $('cv').toBlob(async b=>{const f=new File([b],'등가교환-2027.png',{type:'image/png'});
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+ const u=URL.createObjectURL(b),l=el('a','','');l.href=u;l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),5000);$('msg').textContent='저장했어.'})};
+document.fonts.load('100px P','가1').then(go,go);
+</script></body></html>
