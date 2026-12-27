@@ -10,7 +10,7 @@ button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid #fff;
 #panel{flex:1 1 0;min-height:0;overflow:auto;padding:20px;background:#f3ae72}
 #app.give #panel,#app.give nav{background:#969a9f}
 #app.done #view{flex:1 1 0}#app.done #panel{flex:none}
-h1{font-size:24px;line-height:1.3;margin-bottom:14px;font-weight:400}
+h1{font-size:24px;line-height:1.3;margin-bottom:8px;font-weight:400}
 form{display:flex;gap:8px}input{flex:1;min-width:0;height:48px;padding:0 14px;background:#fff}
 .dark{background:#222c44;color:#fff}.lite{background:#fff}
 ul{list-style:none;padding:0;margin-top:12px;display:grid;gap:8px}
@@ -19,10 +19,10 @@ li b{flex:1;min-width:120px;font-weight:400;overflow-wrap:anywhere}
 .time{display:flex;align-items:center;gap:6px;width:100%}.time output{flex:1;text-align:center;font-size:20px}
 .time button{padding:0 12px;min-width:44px}.x{background:none;min-width:44px}
 #chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-#msg{min-height:26px;margin-top:12px;line-height:1.5}
+#msg{min-height:26px;margin-bottom:12px;line-height:1.5}
 nav{display:flex;gap:8px;padding:12px 20px 20px;background:#f3ae72}nav button{flex:1;min-height:52px}#back{flex:0 0 88px}
 </style></head><body><div id="app"><div id="view"><canvas id="cv" width="1080" height="1920" role="img"></canvas></div>
-<section id="panel"><h1 id="q"></h1><div id="chips"></div><form id="f"><input id="in" autocomplete="off" aria-labelledby="q"><button class="dark" id="add">추가</button></form><ul id="list"></ul><p id="msg" aria-live="polite"></p></section>
+<section id="panel"><h1 id="q"></h1><p id="msg" aria-live="polite"></p><div id="chips"></div><form id="f"><input id="in" autocomplete="off" aria-labelledby="q"><button class="dark" id="add">추가</button></form><ul id="list"></ul></section>
 <nav><button class="lite" id="back">이전</button><button class="dark" id="next">다음</button></nav></div>
 <script>
 const $=i=>document.getElementById(i),KEY='deungga2027';
@@ -53,7 +53,7 @@ function draw(){
  $('cv').setAttribute('aria-label',`얻을 것 ${S.goals.map(t=>t.n).join(', ')||'없음'}. 내놓을 것 ${g.join(', ')||'없음'}`)}
 const el=(t,c,s,f)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=s;if(f)e.onclick=f;return e};
 function row(a,t,i,time){const li=el('li','','');li.append(el('b','',t.n));const d=el('button','x','빼기',()=>{a.splice(i,1);go()});d.type='button';d.setAttribute('aria-label',t.n+' 빼기');li.append(d);
- if(time){const b=el('div','time',''),u=el('button','lite',t.day?'매일':'일주일에',()=>{t.day=!t.day;t.h=Math.min(t.h,t.day?12:40);go()});u.setAttribute('aria-label',t.n+' 매일과 일주일 바꾸기, 지금 '+u.textContent);
+ if(time){const b=el('div','time',''),u=el('button','lite',t.day?'매일':'일주일에',()=>{t.day=!t.day;t.h=t.day?1:3;go()});u.setAttribute('aria-label',t.n+' 매일과 일주일 바꾸기, 지금 '+u.textContent);
  const s=(q,v,w)=>{const e=el('button','lite',q,()=>{t.h=Math.min(t.day?12:40,Math.max(.5,t.h+v));go()});e.setAttribute('aria-label',t.n+' 30분 '+w);return e};
  b.append(u,s('−',-.5,'줄이기'),el('output','',hr(t.h)),s('+',.5,'늘리기'));li.append(b)}return li}
 let armed=false;
@@ -68,7 +68,7 @@ function go(){const st=S.step,a=st===2?S.gives:S.goals,need=sum(S.goals),got=sum
  if(st===1){ok=a.length>0;s=ok?`일주일에 모두 ${need}시간`:'이전으로 가서 얻을 것을 적어 줘.'}
  if(st===2){ok=a.length>0&&left===0;s=left>0?`${hr(left)} 더 내놔야 해.`:left<0?`${hr(-left)} 넘쳤어.`:'딱 맞아.'}
  $('msg').textContent=s;
- if(st===2&&a.length&&left!==0){const l=a[a.length-1],v=week(l)+left;if(v>=.5&&v<=40){const b=el('button','lite',`${l.n} 주 ${hr(v)}으로 맞추기`,()=>{l.day=false;l.h=v;go()});$('msg').append(document.createElement('br'),b)}else if(left>0&&full)$('msg').append(' 이전으로 가서 목표를 줄여도 돼.')}
+ if(st===2&&a.length&&left!==0){const l=a[a.length-1],v=week(l)+left;if(v>=.5&&v<=40){const b=el('button','lite',`${l.n} 주 ${hr(v)}으로 맞추기`,()=>{l.day=false;l.h=v;go()});b.style.cssText='display:block;margin-top:8px';$('msg').append(b)}else if(left>0&&full)$('msg').append(' 이전으로 가서 목표를 줄여도 돼.')}
  $('back').textContent=st===3?'고치기':'이전';$('back').hidden=st===0&&!S.goals.length;if(st===0)$('back').textContent='비우기';
  $('next').textContent=st===3?'이미지 저장':'다음';$('next').disabled=!ok;draw();save()}
 function add(v){const a=S.step===2?S.gives:S.goals;v=v.trim().replace(/\s+/g,' ');if(!v||a.length>=3)return;if(a.some(t=>t.n===v)){$('msg').textContent='이미 넣었어.';return}
