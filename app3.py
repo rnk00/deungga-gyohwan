@@ -59,9 +59,11 @@ if(!/^#[0-9a-f]{6}$/i.test(S.color))S.color=COL[0][1];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const week=t=>t.h*(t.day?7:1),sum=a=>a.reduce((s,t)=>s+week(t),0),hr=h=>h===.5?'30분':h+'시간',when=t=>week(t)%3.5?'주 '+hr(week(t)):'하루 '+hr(week(t)/7),lab=t=>t.n+' '+when(t);
 const MAX=6,PRE=['숏폼','누워서 폰','게임','새벽 유튜브','5분만 더 자기','배달 앱 구경','장바구니 구경','넷플 고르기','나무위키 정주행','커뮤 눈팅','연프 몰아보기','술자리 2차'],PEN=['치킨 쏨','커피 돌림','프사 한 달 맡김','만 원씩 냄'];
+// 이모지가 쪼개지지 않게 눈에 보이는 글자 단위로 나눔
+const seg=self.Intl&&Intl.Segmenter?new Intl.Segmenter('ko'):null,chars=s=>seg?[...seg.segment(s)].map(g=>g.segment):[...s];
 const memo={};
 function m(c){if(memo[c])return memo[c];x.font='1000px P';x.textAlign='left';const r=x.measureText(c);return memo[c]={a:r.width/1000,l:-r.actualBoundingBoxLeft/1000,r:r.actualBoundingBoxRight/1000}}
-function lay(s){let p=0,end=0;const o=[];[...s].forEach((c,i)=>{if(c===' '){p+=.24;return}const g=m(c),one=c==='1';let q=one?p+.045-g.l:p;if(!i){q=-g.l;p=one?-.045:q}
+function lay(s){let p=0,end=0;const o=[];chars(s).forEach((c,i)=>{if(c===' '){p+=.24;return}const g=m(c),one=c==='1';let q=one?p+.045-g.l:p;if(!i){q=-g.l;p=one?-.045:q}
 o.push([c,q]);end=q+g.r;p+=one?g.r-g.l+.09:g.a-(/\d/.test(c)?0:.012)});return{o,w:end||.01}}
 function text(s,px,y,z,c,al){const L=lay(s);px-=al==='r'?L.w*z:al==='c'?L.w*z/2:0;x.font=z+'px P';x.fillStyle=c;L.o.forEach(([ch,q])=>x.fillText(ch,px+q*z,y))}
 function two(s){const w=s.split(' ');let b=null;for(let i=1;i<w.length;i++){const a=[w.slice(0,i).join(' '),w.slice(i).join(' ')],v=Math.max(...a.map(t=>lay(t).w));if(!b||v<b.v)b={v,a}}return b?b.a:[s]}
@@ -87,7 +89,7 @@ function match(){const T=sum(S.goals),g=S.gives;if(!T||!g.length)return;if(g.len
  g.forEach((x,i)=>{x.day=false;x.h=n[i]*st})}
 function toggle(v){v=v.trim().replace(/\s+/g,' ');if(!v)return;const g=S.gives,i=g.findIndex(t=>t.n===v);if(i>=0)g.splice(i,1);else if(g.length<Math.min(MAX,sum(S.goals)*2))g.push({n:v,day:false,h:g.length?sum(g)/g.length:1});match()}
 function shift(i,by){const g=S.gives,o=g.filter((_,j)=>j!==i);if(by>0){const m=o.reduce((a,b)=>b.h>a.h?b:a);if(m.h<=.5)return;m.h-=.5}else{if(g[i].h<=.5)return;o.reduce((a,b)=>b.h<a.h?b:a).h+=.5}g[i].h+=by}
-function put(e,s){for(const c of s){if(c==='1'){const g=m('1'),p=el('span','',c);p.style.marginLeft=(.04-g.l)+'em';p.style.marginRight=(g.r+.05-g.a)+'em';e.append(p)}else e.append(c)}return e}
+function put(e,s){for(const c of chars(s)){if(c==='1'){const g=m('1'),p=el('span','',c);p.style.marginLeft=(.04-g.l)+'em';p.style.marginRight=(g.r+.05-g.a)+'em';e.append(p)}else e.append(c)}return e}
 const num=(e,s)=>{e.replaceChildren(put(el('span'),s))},wid=()=>Math.min(480,innerWidth);
 function nm(){$('name').style.width=(lay($('name').value||'이름').w+.08)+'em'}
 let H=700;function size(){const v=visualViewport;H=v?Math.round(v.height):innerHeight;$('app').style.setProperty('--h',H+'px')}
