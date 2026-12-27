@@ -14,7 +14,7 @@ button,input{font:inherit;color:inherit;background:none;border:0;border-radius:0
 :focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 #app{--g1:#a5a6a8;--g2:#3f4145;--d:#1b1c1f;width:100%;max-width:480px;height:var(--h,100dvh);margin:auto;background:#fff;color:var(--d);display:flex;flex-direction:column;overflow:hidden}
 header{height:60px;flex:none;display:flex;align-items:center;padding:8px 20px 0;font:25px P;letter-spacing:-.02em;white-space:nowrap}
-#name{height:44px;box-shadow:inset 0 -2px #0002;letter-spacing:inherit}#name::placeholder{color:inherit;opacity:.4}
+#name{font-size:1em;height:44px;box-shadow:inset 0 -2px #0002;letter-spacing:inherit}#name::placeholder{color:inherit;opacity:.4}
 section{position:relative;flex:none;overflow:hidden;transition:height .35s cubic-bezier(.3,.8,.3,1),clip-path .35s cubic-bezier(.3,.8,.3,1)}
 #give{color:var(--g2);background:linear-gradient(var(--g1),var(--g1)) 0 0/var(--p,100%) 100% no-repeat #dededd;transition:height .35s cubic-bezier(.3,.8,.3,1),clip-path .35s cubic-bezier(.3,.8,.3,1),background-size .45s;clip-path:polygon(0 11.3%,73.1% 11.3%,73.1% 0,97.2% 50%,73.1% 100%,73.1% 88.7%,0 88.7%)}
 #get{color:var(--at);background:var(--a);text-align:right;clip-path:polygon(100% 11.3%,26.9% 11.3%,26.9% 0,2.8% 50%,26.9% 100%,26.9% 88.7%,100% 88.7%)}
@@ -91,7 +91,7 @@ function toggle(v){v=v.trim().replace(/\s+/g,' ');if(!v)return;const g=S.gives,i
 function shift(i,by){const g=S.gives,o=g.filter((_,j)=>j!==i);if(by>0){const m=o.reduce((a,b)=>b.h>a.h?b:a);if(m.h<=.5)return;m.h-=.5}else{if(g[i].h<=.5)return;o.reduce((a,b)=>b.h<a.h?b:a).h+=.5}g[i].h+=by}
 function put(e,s){for(const c of chars(s)){if(c==='1'){const g=m('1'),p=el('span','',c);p.style.marginLeft=(.04-g.l)+'em';p.style.marginRight=(g.r+.05-g.a)+'em';e.append(p)}else e.append(c)}return e}
 const num=(e,s)=>{e.replaceChildren(put(el('span'),s))},wid=()=>Math.min(480,innerWidth);
-function nm(){$('name').style.width=(lay($('name').value||'이름').w+.08)+'em'}
+function nm(){const w=lay($('name').value||'이름').w+.08;$('name').style.width=w+'em';$('name').parentNode.style.fontSize=Math.min(25,(wid()-44)/(w+lay('의 2027 등가교환').w))+'px'}
 let H=700;function size(){const v=visualViewport;H=v?Math.round(v.height):innerHeight;$('app').style.setProperty('--h',H+'px')}
 function paint(){const[a,t]=tone(),r=$('app').style;r.setProperty('--a',a);r.setProperty('--at',t)}
 function fill(){$('give').style.setProperty('--p',S.gives.length?'100%':'0%')}
@@ -143,7 +143,7 @@ function shot(){draw();$('cv').toBlob(async b=>{const f=new File([b],'등가교�
  const u=URL.createObjectURL(b),l=el('a');l.href=u;l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),5000);$('say').textContent='저장했어';const s=document.querySelector('#ctl .ok');if(s){s.textContent='저장했어';setTimeout(()=>s.textContent='이미지 저장',1800)}})}
 $('name').value=S.name;$('name').oninput=()=>{nm();S.name=$('name').value.trim();save()};$('name').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)e.target.blur()};
 // 키보드가 올라와 높이만 바뀔 때는 적던 글을 지우지 않고 칸 높이만 맞춤
-function fit(){size();if(!booted)return;if(!ui){if(document.activeElement!==$('name'))render();return}const av=H-60,k=ui.k,r=k==='pen'?[.2,.2,.6]:k==='get'?[.24,.76,0]:[.76,.24,0];['give','get','pen'].forEach((s,i)=>$(s).style.height=av*r[i]+'px')}
+function fit(){size();if(!booted)return;nm();if(!ui){if(document.activeElement!==$('name'))render();return}const av=H-60,k=ui.k,r=k==='pen'?[.2,.2,.6]:k==='get'?[.24,.76,0]:[.76,.24,0];['give','get','pen'].forEach((s,i)=>$(s).style.height=av*r[i]+'px')}
 size();if(window.visualViewport)visualViewport.onresize=()=>{fit();scrollTo(0,0)};onresize=fit;
 const boot=()=>{nm();render();booted=true};Promise.all([document.fonts.load('100px P','가1'),document.fonts.load('16px Q','가')]).then(boot,boot);
 </script></body></html>'''
