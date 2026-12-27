@@ -66,10 +66,10 @@ function draw(){const g1=G1,g2=G2,d=INK,[a,at]=tone(),[c1,c2,b,h]=S.pen?[592,123
  if(S.pen){x.fillStyle=d;x.fillRect(0,1620,1080,300);const p='어기면 '+S.pen,z=Math.min(156,WD/lay(p).w);text(p,540,1770+z*.37,z,'#fff','c')}}
 const WD=960,el=(t,c,s,f)=>{const e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;if(f)e.onclick=f;if(t==='button')e.type='button';return e};
 const arr=k=>k==='get'?S.goals:S.gives,done=()=>S.goals.length&&S.gives.length;
-// 포기할 시간의 합을 목표 시간에 항상 맞춤. 지금 비율을 지키면서 30분 단위로 나눔
-function match(){const u=sum(S.goals)*2,g=S.gives;if(!u||!g.length)return;if(g.length>u)g.length=u;const w=g.map(week),t=w.reduce((a,b)=>a+b,0)||1,q=w.map(v=>v/t*u),n=q.map(v=>Math.max(1,Math.floor(v+1e-9)));
+// 포기할 시간의 합을 목표 시간에 항상 맞춤. 지금 비율을 지키면서 되도록 1시간 단위로 나눔
+function match(){const T=sum(S.goals),g=S.gives;if(!T||!g.length)return;if(g.length>T*2)g.length=T*2;if(sum(g)===T&&!g.some(t=>t.day))return;const st=T%1||g.length>T?.5:1,u=T/st;const w=g.map(week),t=w.reduce((a,b)=>a+b,0)||1,q=w.map(v=>v/t*u),n=q.map(v=>Math.max(1,Math.floor(v+1e-9)));
  let d=u-n.reduce((a,b)=>a+b,0);while(d>0){let b=0;q.forEach((v,i)=>{if(v-n[i]>q[b]-n[b]+1e-9)b=i});n[b]++;d--}while(d<0){n[n.indexOf(Math.max(...n))]--;d++}
- g.forEach((x,i)=>{x.day=false;x.h=n[i]/2})}
+ g.forEach((x,i)=>{x.day=false;x.h=n[i]*st})}
 function toggle(v){v=v.trim().replace(/\s+/g,' ');if(!v)return;const g=S.gives,i=g.findIndex(t=>t.n===v);if(i>=0)g.splice(i,1);else if(g.length<Math.min(3,sum(S.goals)*2))g.push({n:v,day:false,h:g.length?sum(g)/g.length:1});match()}
 function shift(i,by){const g=S.gives,o=g.filter((_,j)=>j!==i);if(by>0){const m=o.reduce((a,b)=>b.h>a.h?b:a);if(m.h<=.5)return;m.h-=.5}else{if(g[i].h<=.5)return;o.reduce((a,b)=>b.h<a.h?b:a).h+=.5}g[i].h+=by}
 function put(e,s){for(const c of s){if(c==='1'){const g=m('1'),p=el('span','',c);p.style.marginLeft=(.04-g.l)+'em';p.style.marginRight=(g.r+.05-g.a)+'em';e.append(p)}else e.append(c)}return e}
