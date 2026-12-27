@@ -12,7 +12,7 @@ T=r'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="vie
 body{background:#e4e4e2;font-family:Q,"Malgun Gothic",sans-serif;font-size:16px;overflow:hidden}
 button,input{font:inherit;color:inherit;background:none;border:0;border-radius:0;text-align:inherit}button{cursor:pointer;min-height:44px}
 :focus-visible{outline:2px solid currentColor;outline-offset:-2px}
-#app{width:100%;max-width:480px;height:var(--h,100dvh);margin:auto;background:#fff;color:var(--d);display:flex;flex-direction:column;overflow:hidden}
+#app{--g1:#a5a6a8;--g2:#3f4145;--d:#1b1c1f;width:100%;max-width:480px;height:var(--h,100dvh);margin:auto;background:#fff;color:var(--d);display:flex;flex-direction:column;overflow:hidden}
 header{height:60px;flex:none;display:flex;align-items:center;padding:8px 20px 0;font:25px P;letter-spacing:-.02em;white-space:nowrap}
 #name{height:44px;box-shadow:inset 0 -2px #0002;letter-spacing:inherit}#name::placeholder{color:inherit;opacity:.4}
 section{position:relative;flex:none;overflow:hidden;transition:height .35s cubic-bezier(.3,.8,.3,1),clip-path .35s cubic-bezier(.3,.8,.3,1)}
@@ -33,7 +33,8 @@ section{position:relative;flex:none;overflow:hidden;transition:height .35s cubic
 .seg{display:flex;gap:22px;flex:none}.seg button{font-size:18px;opacity:.65}.seg button[aria-pressed=true]{opacity:1;box-shadow:inset 0 -3px}.seg button:disabled{opacity:.3}
 .act{display:flex;gap:18px;align-items:center;flex:none;margin-top:6px}.ok{font:20px P;flex:1;min-height:54px;text-align:center;background:var(--at);color:var(--a)}#give .ok{background:var(--g2);color:#fff}
 #ctl{flex:1;min-height:0;padding:4px 20px 0;display:flex;flex-direction:column;justify-content:center}#ctl .act{margin:0}#ctl .ok{background:var(--a);color:var(--at)}
-.cols{display:flex;justify-content:space-between;align-items:center;font-size:15px}.cols button{width:44px;height:44px;display:grid;place-items:center}.cols i{width:28px;height:28px;border-radius:50%;background:linear-gradient(90deg,var(--l) 50%,var(--r) 50%)}.cols [aria-checked=true] i{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--d)}
+.cols{display:flex;justify-content:space-between}.cols>*{flex:1;height:44px;min-width:0;display:grid;place-items:center;position:relative;cursor:pointer}.cols i{width:23px;height:23px;border-radius:50%;background:var(--c)}.cols .on i{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--d)}
+.cols label i{background:conic-gradient(#f2564b,#ffd02e,#62cf8d,#86cbff,#2456e6,#a58bf5,#ff9cc4,#f2564b)}.cols label.on i{background:var(--c)}.cols input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.cols label:focus-within{outline:2px solid}
 #say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(prefers-reduced-motion:no-preference){.pop #give{animation:r .7s cubic-bezier(.2,.9,.2,1)}.pop #get{animation:l .7s cubic-bezier(.2,.9,.2,1)}@keyframes r{from{transform:translateX(-100%)}}@keyframes l{from{transform:translateX(100%)}}}
 @media(prefers-reduced-motion:reduce){section,#give{transition:none}}
@@ -42,11 +43,13 @@ section{position:relative;flex:none;overflow:hidden;transition:height .35s cubic
 <div id="ctl"></div><p id="say" aria-live="polite"></p></main><canvas id="cv" width="1080" height="1920" hidden></canvas>
 <script>
 const $=i=>document.getElementById(i),B=i=>$(i).firstElementChild,KEY='deungga2027-v3',x=$('cv').getContext('2d');
-// 이름, 포기 화살표, 포기 글씨, 목표 화살표, 목표 글씨, 띠와 제목
-const COL=[['초록','#a5a6a8','#3f4145','#62cf8d','#1b1c1f','#1b1c1f'],['노랑','#a5a6a8','#3f4145','#ffd02e','#1b1c1f','#1b1c1f'],['파랑','#b3b4b6','#4a4c50','#2456e6','#ffffff','#14204a'],['주황','#aaa8a4','#45423d','#ff7a3d','#241510','#241510'],['분홍','#aba8aa','#474246','#ff9cc4','#3b0f25','#3b0f25'],['하늘','#b7ab97','#574c3b','#86cbff','#10244a','#10244a']];
-const fresh=()=>({name:'',goals:[],gives:[],pen:'',color:0});let S=fresh(),ui=null,was=false,armed=false,booted=false;
+// 목표 화살표 색만 바뀜. 글씨는 더 잘 보이는 쪽(검정/흰색)으로 자동
+const G1='#a5a6a8',G2='#3f4145',INK='#1b1c1f',COL=[['초록','#62cf8d'],['연두','#b6dc3c'],['노랑','#ffd02e'],['주황','#ff8a3d'],['빨강','#f2564b'],['분홍','#ff9cc4'],['보라','#a58bf5'],['파랑','#2456e6'],['하늘','#86cbff'],['청록','#12a59b']];
+const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),lum=c=>{const v=rgb(c).map(n=>(n/=255)<=.03928?n/12.92:((n+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+function tone(){let c=S.color;while(1.05/(lum(c)+.05)<1.3)c='#'+rgb(c).map(n=>Math.max(0,n-5).toString(16).padStart(2,'0')).join('');const l=lum(c)+.05;return[c,l/(lum(INK)+.05)>=1.05/l?INK:'#ffffff']}
+const fresh=()=>({name:'',goals:[],gives:[],pen:'',color:COL[0][1]});let S=fresh(),ui=null,was=false,armed=false,booted=false;
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.goals)&&Array.isArray(o.gives))S=Object.assign(fresh(),o)}catch(e){}
-if(!COL[S.color])S.color=0;
+if(!/^#[0-9a-f]{6}$/i.test(S.color))S.color=COL[0][1];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const week=t=>t.h*(t.day?7:1),sum=a=>a.reduce((s,t)=>s+week(t),0),hr=h=>h===.5?'30분':h+'시간',lab=t=>t.n+(t.day?' 하루 ':' 주 ')+hr(t.h);
 const PRE=['릴스','낮잠','웹툰','게임','넷플릭스','배달 앱 구경'],PEN=['치킨 쏨','커피 돌림','프사 한 달 맡김','만 원씩 냄'];
@@ -54,7 +57,7 @@ const PRE=['릴스','낮잠','웹툰','게임','넷플릭스','배달 앱 구경
 function arrow(c,b,h,col,flip){x.save();if(flip){x.translate(1080,2*c);x.rotate(Math.PI)}x.fillStyle=col;x.beginPath();[[-10,c-b],[790,c-b],[790,c-h],[1050,c],[790,c+h],[790,c+b],[-10,c+b]].forEach(p=>x.lineTo(...p));x.fill();x.restore()}
 function block(ls,max,W,top,bot,px,col,al){if(!ls.length)return;const n=ls.length;let z=Math.min(max,...ls.map(s=>W/lay(s).w));z=Math.min(z,(bot-top)/(n*.76+(n-1)*.24));let y=top+(bot-top-z*(n*.76+(n-1)*.24))/2+z*.76;ls.forEach(s=>{text(s,px,y,z,col,al);y+=z})}
 const long=s=>790/lay(s).w<112?two(s):[s];
-function draw(){const [,g1,g2,a,at,d]=COL[S.color],[c1,c2,b,h]=S.pen?[592,1236,240,310]:[660,1450,300,385];
+function draw(){const g1=G1,g2=G2,d=INK,[a,at]=tone(),[c1,c2,b,h]=S.pen?[592,1236,240,310]:[660,1450,300,385];
  x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(0,0,1080,1920);const ti=(S.name?S.name+'의 ':'')+'2027 등가교환';text(ti,60,206,Math.min(98,WD/lay(ti).w),d);
  arrow(c1,b,h,g1);arrow(c2,b,h,a,true);text(hr(sum(S.gives))+' 있어요',60,c1-b+110,88,g2);text(hr(sum(S.goals))+' 구해요',1020,c2-b+110,88,at,'r');
  block(S.gives.map(lab),S.pen?118:130,760,c1-b+146,c1+b-28,60,g2);block(S.goals.flatMap(t=>long(t.n)),S.pen?164:176,790,c2-b+140,c2+b-24,1020,at,'r');
@@ -65,7 +68,7 @@ function put(e,s){for(const c of s){if(c==='1'){const g=m('1'),p=el('span','',c)
 const num=(e,s)=>{e.replaceChildren(put(el('span'),s))},wid=()=>Math.min(480,innerWidth);
 function nm(){$('name').style.width=(lay($('name').value||'이름').w+.08)+'em'}
 let H=700;function size(){const v=visualViewport;H=v?Math.round(v.height):innerHeight;$('app').style.setProperty('--h',H+'px')}
-function paint(){const c=COL[S.color],r=$('app').style;['--g1','--g2','--a','--at','--d'].forEach((v,i)=>r.setProperty(v,c[i+1]))}
+function paint(){const[a,t]=tone(),r=$('app').style;r.setProperty('--a',a);r.setProperty('--at',t)}
 function fill(){const n=sum(S.goals),g=sum(S.gives);$('give').style.setProperty('--p',(n?Math.min(1,g/n)*100:0)+'%')}
 function limit(k,t){if(k==='get')return t.day?12:40;const r=left()+week(t);return t.day?Math.min(12,Math.floor(r/7*2)/2):Math.min(40,r)}
 function open(k,mode,i){ui=k?{k,mode,i}:null;render()}
@@ -97,7 +100,8 @@ function render(){if(!S.goals.length&&!(ui&&ui.k==='get'))ui={k:'get',mode:'add'
  ['give','get','pen'].forEach((s,i)=>{const e=$(s),b=B(s);e.style.height=hs[i]+'px';e.classList.toggle('ed',k===s);b.replaceChildren();b.scrollTop=0;
  if(k===s)f=s==='pen'?penView(b):ui.mode==='add'?addView(s,b):timeView(s,b);else if(s!=='pen')items(s,b,hs[i],!!k);
  else if(d){const p=S.pen?'어기면 '+S.pen:'+ 어기면 뭐 할래?',q=el('button','',p,()=>open('pen'));q.id='band';q.style.fontSize=Math.min(S.pen?34:24,(wid()-44)/lay(p).w)+'px';b.style.padding='0';b.append(q)}if(s==='pen'&&!d)b.style.padding=''});
- const c=$('ctl');c.replaceChildren();c.hidden=!!k;if(!k){if(d){const r=el('div','cols');r.setAttribute('role','radiogroup');r.setAttribute('aria-label','색');COL.forEach((v,i)=>{const e=el('button','',null,()=>{S.color=i;save();paint();[...r.children].forEach((q,j)=>q.setAttribute('aria-checked',j===i))}),o=el('i');o.style.setProperty('--l',v[1]);o.style.setProperty('--r',v[3]);e.append(o);e.setAttribute('role','radio');e.setAttribute('aria-label',v[0]);e.setAttribute('aria-checked',i===S.color);r.append(e)});c.append(r)}
+ const c=$('ctl');c.replaceChildren();c.hidden=!!k;if(!k){if(d){const r=el('div','cols');r.setAttribute('role','group');r.setAttribute('aria-label','색');const mark=()=>{let hit=false;[...r.children].forEach((q,j)=>{const on=j<COL.length?COL[j][1]===S.color:!hit;hit=hit||on;q.classList.toggle('on',on);if(j<COL.length)q.setAttribute('aria-pressed',on);else q.firstChild.style.setProperty('--c',S.color)})},pick=v=>{S.color=v;save();paint();mark()};
+ COL.forEach(v=>{const e=el('button','',null,()=>pick(v[1])),o=el('i');o.style.setProperty('--c',v[1]);e.append(o);e.setAttribute('aria-label',v[0]);r.append(e)});const w=el('label'),q=el('input');q.type='color';q.value=S.color;q.setAttribute('aria-label','색 직접 고르기');q.oninput=()=>pick(q.value);w.append(el('i'),q);r.append(w);mark();c.append(r)}
  const a=el('div','act');if(d)a.append(el('button','ok','이미지 저장',shot));if(S.goals.length<3)a.append(el('button','','+ 목표 추가',()=>open('get','add')));
  const r=el('button','','처음부터',()=>{if(!armed){armed=true;r.textContent='다 지울까?';return}S=fresh();$('name').value='';nm();ui=null;was=false;save();render()});r.style.marginLeft='auto';a.append(r);c.append(a)}
  fill();save();$('app').classList.toggle('pop',!!(d&&!was));if(d&&!was)$('say').textContent='교환 성립';if(!k)was=!!d;if(f&&booted)f.focus({preventScroll:true})}
