@@ -114,7 +114,7 @@ function timeView(k,b){const a=arr(k),t=a[ui.i],h=el('div','item');h.style.fontS
  const day=el('button','','매일',()=>{t.day=true;t.h=Math.min(1,limit(k,t));up()}),wk=el('button','','일주일에',()=>{if(t.day){t.day=false;t.h=1;t.h=k==='get'?3:Math.min(3,limit(k,t))}up()});
  mi.onclick=()=>{t.h=Math.max(.5,t.h-.5);up()};pl.onclick=()=>{t.h=Math.min(Math.max(.5,limit(k,t)),t.h+.5);up()};
  function up(){const L=limit(k,t);num(o,hr(t.h));mi.disabled=t.h<=.5;pl.disabled=t.h>=L;day.setAttribute('aria-pressed',t.day);wk.setAttribute('aria-pressed',!t.day);
- hid.setAttribute('aria-pressed',!!t.hide);note.textContent=t.day?`일주일이면 ${hr(week(t))}`:'일주일에 '+hr(t.h);match();fill();save()}
+ hid.setAttribute('aria-pressed',!!t.hide);note.textContent=t.day?`일주일이면 ${hr(week(t))}`:'일주일에 '+hr(t.h);save()}
  seg.append(day,wk);s.append(mi,o,pl);const act=el('div','act'),hid=el('button','hid','비밀로 하기',()=>{t.hide=!t.hide;up()});act.append(el('button','','삭제',()=>{a.splice(ui.i,1);open(null)}),el('button','ok','확인',()=>open(null)));b.append(seg,s,note,hid,act);up()}
 // 화살표 안에 항목을 채움. h는 이 화살표의 높이
 let goalZ=99;
