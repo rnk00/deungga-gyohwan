@@ -68,9 +68,9 @@ o.push([c,q]);end=q+g.r;p+=one?g.r-g.l+.09:g.a-(/\d/.test(c)?0:.012)});return{o,
 function text(s,px,y,z,c,al){const L=lay(s);px-=al==='r'?L.w*z:al==='c'?L.w*z/2:0;x.font=z+'px P';x.fillStyle=c;L.o.forEach(([ch,q])=>x.fillText(ch,px+q*z,y))}
 function two(s){const w=s.split(' ');let b=null;for(let i=1;i<w.length;i++){const a=[w.slice(0,i).join(' '),w.slice(i).join(' ')],v=Math.max(...a.map(t=>lay(t).w));if(!b||v<b.v)b={v,a}}return b?b.a:[s]}
 function arrow(c,b,h,col,flip){x.save();if(flip){x.translate(1080,2*c);x.rotate(Math.PI)}x.fillStyle=col;x.beginPath();[[-10,c-b],[790,c-b],[790,c-h],[1050,c],[790,c+h],[790,c+b],[-10,c+b]].forEach(p=>x.lineTo(...p));x.fill();x.restore()}
-// 비밀 목표는 이름 대신 막대로 그림. 길이로 짐작 못 하게 폭은 이름과 상관없이 정함
 // 한 줄 = 이름(n) 또는 막대(bar) + 시간(t). 시간은 이름의 TR배 크기로 옆에 붙음
 const TR=.46,GAP=.2,nw=l=>l.bar||lay(l.n).w,tw=l=>l.t?lay(l.t).w:0,lw=l=>nw(l)+(l.t?GAP+TR*tw(l):0);
+// 비밀 목표는 이름 대신 막대로 그림. 길이로 짐작 못 하게 폭은 이름과 상관없이 정함
 function lines(t,i,W,min){const h=when(t);if(t.hide)return[{bar:[3.9,3.2,4.4][i],t:h}];const one={n:t.n,t:h};if(W/lw(one)>=min)return[one];const p=two(t.n);return p.length>1?[{n:p[0]},{n:p[1],t:h}]:[one]}
 // 4개부터는 시간을 빼고 이름만 이어 씀. 글씨가 제일 커지는 줄바꿈을 고름
 function pack(ns,W,Ht){let best=null;for(let b=0;b<1<<(ns.length-1);b++){const ls=[];let c=ns[0];for(let i=1;i<ns.length;i++){if(b>>(i-1)&1){ls.push(c+',');c=ns[i]}else c+=', '+ns[i]}ls.push(c);const z=Math.min(Ht/(ls.length*1.05),...ls.map(t=>W/lay(t).w));if(!best||z>best.z)best={z,ls}}return best.ls}
@@ -95,7 +95,7 @@ function nm(){const w=lay($('name').value||'이름').w+.08;$('name').style.width
 let H=700;function size(){const v=visualViewport;H=v?Math.round(v.height):innerHeight;$('app').style.setProperty('--h',H+'px')}
 function paint(){const[a,t]=tone(),r=$('app').style;r.setProperty('--a',a);r.setProperty('--at',t)}
 function fill(){$('give').style.setProperty('--p',S.gives.length?'100%':'0%')}
-const limit=(k,t)=>t.day?12:40;
+const limit=t=>t.day?12:40;
 function open(k,mode,i){ui=k?{k,mode,i}:null;render()}
 function add(k,v){v=v.trim().replace(/\s+/g,' ');const a=arr(k);if(!v){open(null);return}const j=a.findIndex(t=>t.n===v);if(j>=0){open(k,'time',j);return}if(a.length>=3)return;
  a.push({n:v,day:true,h:1});open(k,'time',a.length-1)}
@@ -111,9 +111,9 @@ function penView(b){const set=v=>{S.pen=v.trim().replace(/\s+/g,' ');open(null)}
  field(b,{small:true,ph:'직접 입력',max:14,name:'어기면 할 것',ok:'확인',val:S.pen,go:set,side:S.pen?el('button','','삭제',()=>set('')):el('button','','취소',()=>open(null))});return null}
 function timeView(k,b){const a=arr(k),t=a[ui.i],h=el('div','item');h.style.fontSize=Math.min(40,(wid()-44)/lay(t.n).w*.97)+'px';put(h,t.n);b.append(h);
  const seg=el('div','seg'),s=el('div','step'),mi=el('button','','−'),pl=el('button','','+'),o=el('output'),note=el('p','ask');mi.setAttribute('aria-label','30분 줄이기');pl.setAttribute('aria-label','30분 늘리기');
- const day=el('button','','매일',()=>{t.day=true;t.h=Math.min(1,limit(k,t));up()}),wk=el('button','','일주일에',()=>{if(t.day){t.day=false;t.h=1;t.h=k==='get'?3:Math.min(3,limit(k,t))}up()});
- mi.onclick=()=>{t.h=Math.max(.5,t.h-.5);up()};pl.onclick=()=>{t.h=Math.min(Math.max(.5,limit(k,t)),t.h+.5);up()};
- function up(){const L=limit(k,t);num(o,hr(t.h));mi.disabled=t.h<=.5;pl.disabled=t.h>=L;day.setAttribute('aria-pressed',t.day);wk.setAttribute('aria-pressed',!t.day);
+ const day=el('button','','매일',()=>{t.day=true;t.h=Math.min(1,limit(t));up()}),wk=el('button','','일주일에',()=>{if(t.day){t.day=false;t.h=3}up()});
+ mi.onclick=()=>{t.h=Math.max(.5,t.h-.5);up()};pl.onclick=()=>{t.h=Math.min(Math.max(.5,limit(t)),t.h+.5);up()};
+ function up(){const L=limit(t);num(o,hr(t.h));mi.disabled=t.h<=.5;pl.disabled=t.h>=L;day.setAttribute('aria-pressed',t.day);wk.setAttribute('aria-pressed',!t.day);
  hid.setAttribute('aria-pressed',!!t.hide);note.textContent=t.day?`일주일이면 ${hr(week(t))}`:'일주일에 '+hr(t.h);save()}
  seg.append(day,wk);s.append(mi,o,pl);const act=el('div','act'),hid=el('button','hid','비밀로 하기',()=>{t.hide=!t.hide;up()});act.append(el('button','','삭제',()=>{a.splice(ui.i,1);open(null)}),el('button','ok','확인',()=>open(null)));b.append(seg,s,note,hid,act);up()}
 // 화살표 안에 항목을 채움. h는 이 화살표의 높이
