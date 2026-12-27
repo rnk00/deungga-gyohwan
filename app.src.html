@@ -74,9 +74,9 @@ function go(){const st=S.step,a=st===2?S.gives:S.goals,need=sum(S.goals),got=sum
 function add(v){const a=S.step===2?S.gives:S.goals;v=v.trim().replace(/\s+/g,' ');if(!v||a.length>=3)return;if(a.some(t=>t.n===v)){$('msg').textContent='이미 넣었어.';return}
  a.push({n:v,day:false,h:S.step===2?Math.min(40,Math.max(.5,Math.min(3,sum(S.goals)-sum(S.gives)))):3});$('in').value='';go()}
 $('f').onsubmit=e=>{e.preventDefault();if(S.step!==3)add($('in').value)};
-$('in').oninput=()=>{if(S.step===3){S.name=$('in').value.trim();draw();save()}};
+$('in').oninput=()=>{if(S.step===0)$('next').disabled=!S.goals.length&&!$('in').value.trim();if(S.step===3){S.name=$('in').value.trim();draw();save()}};
 $('back').onclick=()=>{if(S.step===0){if(!armed){armed=true;$('back').textContent='진짜?';return}S=fresh()}else S.step--;$('in').value='';go();$('panel').scrollTop=0};
-$('next').onclick=()=>{if(S.step<3){if(S.step===0&&$('in').value.trim()&&S.goals.length<3)add($('in').value);S.step++;$('in').value='';go();$('panel').scrollTop=0;return}
+$('next').onclick=()=>{if(S.step<3){if(S.step===0&&$('in').value.trim()&&S.goals.length<3){const n=S.goals.length;add($('in').value);if(S.goals.length===n)return}S.step++;$('in').value='';go();$('panel').scrollTop=0;return}
  $('cv').toBlob(async b=>{const f=new File([b],'등가교환-2027.png',{type:'image/png'});
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
  const u=URL.createObjectURL(b),l=el('a','','');l.href=u;l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),5000);$('msg').textContent='저장했어.'})};
