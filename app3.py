@@ -29,13 +29,13 @@ section{position:relative;flex:none;overflow:hidden;transition:height .35s cubic
 .big::placeholder{color:inherit;opacity:.4}form{flex:none}
 .bar{display:grid;place-items:center;height:.86em;margin:.14em 0 .14em auto;background:currentColor}.bar span{font-size:.56em;line-height:1;color:var(--a)}
 .hid{display:flex;align-items:center;gap:10px;font-size:18px;flex:none;align-self:flex-start}.hid::before{content:"";width:24px;height:24px;border:3px solid}.hid[aria-pressed=true]::before{background:currentColor;box-shadow:inset 0 0 0 3px var(--a)}
-.words{display:flex;flex-wrap:wrap;gap:0 18px;flex:none}.words button{font-family:P;font-size:27px;min-height:48px;color:#1b1c1f}#pen .words button{color:#fff}
+.words{display:flex;flex-wrap:wrap;gap:0 18px;flex:none}.words button{font-family:P;font-size:24px;min-height:44px;color:#1b1c1f}#pen .words button{color:#fff}
 .words [aria-pressed=true]{box-shadow:inset 0 -4px}.words button:disabled{opacity:.3;cursor:default}.act:has([hidden]:only-child){display:none}
 .row{display:flex;align-items:center;gap:8px;min-height:48px;flex:none;color:#1b1c1f}.row b{font:21px P;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row output{font:18px P;width:92px;text-align:center;white-space:nowrap}.row button{font:26px/1 P;width:44px;height:44px;text-align:center;border:2px solid;border-radius:50%}.row button:disabled{opacity:.3}
 .step{display:flex;align-items:center;justify-content:space-between;flex:none;margin:6px 0}.step button{font:400 44px/1 P;width:62px;height:62px;text-align:center;border:3px solid;border-radius:50%}
 .step button:disabled{opacity:.3;cursor:default}.step output{font:400 46px/1 P;letter-spacing:-.02em}
 .seg{display:flex;gap:22px;flex:none}.seg button{font-size:18px;opacity:.65}.seg button[aria-pressed=true]{opacity:1;box-shadow:inset 0 -3px}.seg button:disabled{opacity:.3}
-.act{display:flex;gap:18px;align-items:center;flex:none;margin-top:6px}.ok{font:20px P;flex:1;min-height:54px;text-align:center;background:var(--at);color:var(--a)}#give .ok{background:var(--g2);color:#fff}
+.act{display:flex;gap:18px;align-items:center;flex:none;margin-top:6px}.ok{font:20px P;flex:1;min-height:54px;text-align:center;background:var(--at);color:var(--a)}#give .act:has(.ok){position:sticky;bottom:0}#give .ok{background:var(--g2);color:#fff}
 #ctl{flex:1;min-height:0;padding:4px 20px 0;display:flex;flex-direction:column;justify-content:center}#ctl .act{margin:0}#ctl .ok{background:var(--a);color:var(--at)}
 .cols{display:flex;justify-content:space-between}.cols>*{flex:1;height:44px;min-width:0;display:grid;place-items:center;position:relative;cursor:pointer}.cols i{width:23px;height:23px;border-radius:50%;background:var(--c)}.cols .on i{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--d)}
 .cols label i{background:conic-gradient(#f2564b,#ffd02e,#62cf8d,#86cbff,#2456e6,#a58bf5,#ff9cc4,#f2564b)}.cols label.on i{background:var(--c)}.cols input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.cols label:focus-within{outline:2px solid}
@@ -56,7 +56,7 @@ try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.goals)&&
 if(!/^#[0-9a-f]{6}$/i.test(S.color))S.color=COL[0][1];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const week=t=>t.h*(t.day?7:1),sum=a=>a.reduce((s,t)=>s+week(t),0),hr=h=>h===.5?'30분':h+'시간',when=t=>week(t)%3.5?'주 '+hr(week(t)):'하루 '+hr(week(t)/7),lab=t=>t.n+' '+when(t);
-const PRE=['릴스','낮잠','웹툰','게임','넷플릭스','배달 앱 구경'],PEN=['치킨 쏨','커피 돌림','프사 한 달 맡김','만 원씩 냄'];
+const PRE=['릴스','누워서 폰','게임','새벽 유튜브','배달 앱 구경','5분만 더 자기','장바구니 구경','전 애인 인스타'],PEN=['치킨 쏨','커피 돌림','프사 한 달 맡김','만 원씩 냄'];
 @@HELP@@
 function arrow(c,b,h,col,flip){x.save();if(flip){x.translate(1080,2*c);x.rotate(Math.PI)}x.fillStyle=col;x.beginPath();[[-10,c-b],[790,c-b],[790,c-h],[1050,c],[790,c+h],[790,c+b],[-10,c+b]].forEach(p=>x.lineTo(...p));x.fill();x.restore()}
 // 비밀 목표는 이름 대신 막대로 그림. 길이로 짐작 못 하게 폭은 이름과 상관없이 정함
@@ -88,7 +88,7 @@ function add(k,v){v=v.trim().replace(/\s+/g,' ');const a=arr(k);if(!v){open(null
  a.push({n:v,day:true,h:1});open(k,'time',a.length-1)}
 function field(b,o){const f=el('form'),i=el('input','big'+(o.small?' s':''));i.placeholder=o.ph;i.maxLength=o.max;i.value=o.val||'';i.enterKeyHint='done';i.autocomplete='off';i.setAttribute('aria-label',o.name);f.append(i);
  const a=el('div','act'),ok=el('button','',o.ok,()=>o.go(i.value));if(o.side)a.append(o.side);ok.style.marginLeft='auto';const up=()=>ok.hidden=!i.value.trim();up();i.oninput=up;a.append(ok);f.onsubmit=e=>{e.preventDefault();if(i.value.trim())o.go(i.value)};b.append(f,a);return i}
-function addView(k,b){b.append(el('p','ask','2027년엔 뭐 할 거야?'));return field(b,{ph:'토익 900',max:16,name:'목표',ok:'다음',go:v=>add(k,v),side:S.goals.length?el('button','','취소',()=>open(null)):null})}
+function addView(k,b){b.append(el('p','ask','2027년엔 뭐 할 거야?'));return field(b,{ph:['토익 900','10km 완주','책 24권 읽기'][S.goals.length],max:16,name:'목표',ok:'다음',go:v=>add(k,v),side:S.goals.length?el('button','','취소',()=>open(null)):null})}
 function giveView(b){const again=()=>{save();b.replaceChildren();giveView(b);fill()},g=S.gives,full=g.length>=Math.min(3,sum(S.goals)*2);b.append(el('p','ask','대신 뭐 포기할래? 3개까지 골라도 돼'));
  const w=el('div','words');[...new Set([...PRE,...g.map(t=>t.n)])].forEach(p=>{const on=g.some(t=>t.n===p),e=el('button','',p,()=>{toggle(p);again()});e.setAttribute('aria-pressed',on);e.disabled=full&&!on;w.append(e)});b.append(w);
  if(!full){const i=field(b,{small:true,ph:'직접 입력',max:16,name:'포기할 것',ok:'추가',go:v=>{if(!g.some(t=>t.n===v.trim()))toggle(v);again()}});i.parentNode.lastChild.style.marginTop='0';if(!i.value)i.parentNode.lastChild.style.minHeight='0'}
