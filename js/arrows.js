@@ -1,127 +1,121 @@
-// 화살표 안의 목록. 포기할 것과 목표가 같은 모양을 씀
-import { MAX_GIVES_WITH_TIME, MAX_GOALS } from './constants.js';
+// 화살표 안의 내용. 다른 칸을 고치는 동안에는 작아져서 이름만 보여 줌
+import {
+  MARGIN,
+  WIDTH,
+  artworkFrames,
+  drawGiveText,
+  drawGoalText,
+  drawPenaltyText,
+  goalRanges,
+} from './artwork.js';
+import { MAX_GIVES_WITH_TIME } from './constants.js';
 import { createButton, createElement, createText } from './dom.js';
-import { TIME_GAP, TIME_SCALE, giveLine, goalLines, lineWidth, nameWidth, packNames } from './lines.js';
+import { giveLine, goalLines, nameWidth, packNames } from './lines.js';
 import { state } from './state.js';
-import { textWidth } from './text.js';
-import { formatHours, formatItemTime, totalHours } from './time.js';
+import { formatItemTime } from './time.js';
 
 // style.css의 화살표 모양과 맞춘 값
 const BODY_HEIGHT_RATIO = 0.774;
 const BODY_WIDTH_RATIO = 0.76;
-const TOTAL_HEIGHT = 28;
 const LINE_HEIGHT = 1.14;
 
 const MIN_NAME_SIZE = 12;
-const MIN_TIME_SIZE = 13;
-const MAX_COMPACT_SIZE = 22;
-const MAX_GOAL_SIZE = 58;
-const MAX_GIVE_SIZE = 46;
-const MIN_GIVE_SIZE_CAP = 20;
+const MAX_NAME_SIZE = 22;
 const MIN_SINGLE_LINE_GOAL_SIZE = 27;
-const SHORT_SCREEN_HEIGHT = 680;
 
-// compact: 다른 칸을 고치는 동안 작아진 화살표. 이름만 보여 줌
-// 목표 글씨 크기를 돌려줌
-export function renderGoalArrow(body, { screen, height, compact, openPanel }) {
-  const { goals } = state;
-  if (!goals.length) return Infinity;
-
-  const area = arrowArea(screen, height, compact);
-  const items = goals.map((goal, index) => ({
-    lines: goalLines(goal, index, area.width, MIN_SINGLE_LINE_GOAL_SIZE),
-    label: `${goal.name} ${formatItemTime(goal)}, 수정`,
-    onClick: () => openPanel({ type: 'goalTime', index }),
-  }));
-  const canAdd = !compact && goals.length < MAX_GOALS;
-  // 낮은 화면에서는 추가 버튼을 합계 옆에 둬서 목표 글씨 자리를 지킴
-  const isShort = screen.height < SHORT_SCREEN_HEIGHT;
-  const addButtonHeight = isShort ? 16 : 44;
-
-  const size = fitSize(items, area, {
-    maxSize: compact ? MAX_COMPACT_SIZE : MAX_GOAL_SIZE,
-    reservedHeight: canAdd ? addButtonHeight : 0,
-    compact,
+export function renderGoalArtwork(body, { scale, openPanel }) {
+  const { goal: frame } = artworkFrames();
+  const buttons = goalRanges().map(({ top, bottom }, index) => {
+    const button = createButton(null, () => openPanel({ type: 'goalTime', index }), {
+      label: goalLabel(state.goals[index]),
+    });
+    button.style.top = `${(top - frame.top) * scale}px`;
+    button.style.height = `${(bottom - top) * scale}px`;
+    return button;
   });
-  const total = compact ? [] : [createTotal(goals, '구해요')];
-  const addButton = canAdd
-    ? [createButton('+ 목표 추가', () => openPanel({ type: 'goalName' }), { className: 'add-goal' })]
-    : [];
-  const list = items.map((item) => createItem(item, size, { compact, timeFirst: true }));
-
-  if (canAdd && isShort) {
-    body.append(createElement('div', { className: 'total-row' }, [...addButton, ...total]), ...list);
-  } else {
-    body.append(...total, ...list, ...addButton);
-  }
-  return compact ? Infinity : size;
+  body.append(createArtwork(frame, scale, drawGoalText, buttons));
 }
 
-export function renderGiveArrow(body, { screen, height, compact, openPanel, goalSize }) {
-  const { gives } = state;
+export function renderGiveArtwork(body, { scale, openPanel }) {
   const openGives = () => openPanel({ type: 'give' });
-  if (!gives.length) {
-    if (!compact) body.append(createButton('대신 뭐 포기할래?', openGives, { className: 'empty-give' }));
+  if (!state.gives.length) {
+    const button = createButton('대신 뭐 포기할래?', openGives, { className: 'empty-give' });
+    button.style.paddingLeft = `${MARGIN * scale}px`;
+    body.append(button);
     return;
   }
-
-  const area = arrowArea(screen, height, compact);
-  const items = giveItems(gives, area).map((item) => ({ ...item, onClick: openGives }));
-  const size = fitSize(items, area, {
-    maxSize: compact ? MAX_COMPACT_SIZE : Math.min(MAX_GIVE_SIZE, Math.max(MIN_GIVE_SIZE_CAP, goalSize)),
-    reservedHeight: 0,
-    compact,
-  });
-  if (!compact) body.append(createTotal(gives, '있어요'));
-  body.append(...items.map((item) => createItem(item, size, { compact, timeFirst: false })));
+  const label = `${state.gives.map((give) => `${give.name} ${formatItemTime(give)}`).join(', ')}, 수정`;
+  const button = createButton(null, openGives, { label });
+  body.append(createArtwork(artworkFrames().give, scale, drawGiveText, [button]));
 }
 
-function giveItems(gives, area) {
-  if (gives.length <= MAX_GIVES_WITH_TIME) {
-    return gives.map((give) => ({
-      lines: [giveLine(give)],
-      label: `${give.name} ${formatItemTime(give)}, 수정`,
-    }));
-  }
+export function renderPenaltyArtwork(body, { scale, openPanel }) {
+  const button = createButton(null, () => openPanel({ type: 'penalty' }), {
+    label: `어기면 ${state.penalty}, 수정`,
+  });
+  body.append(createArtwork(artworkFrames().penalty, scale, drawPenaltyText, [button]));
+}
+
+// 저장 이미지에서 frame 부분의 글자만 그리고, 그 위에 투명한 버튼을 얹음
+function createArtwork({ top, height }, scale, draw, buttons) {
+  const pixelScale = scale * devicePixelRatio;
+  const canvas = Object.assign(document.createElement('canvas'), {
+    width: Math.round(WIDTH * pixelScale),
+    height: Math.round(height * pixelScale),
+  });
+  const context = canvas.getContext('2d');
+  context.scale(pixelScale, pixelScale);
+  context.translate(0, -top);
+  draw(context);
+
+  const artwork = createElement('div', { className: 'artwork' }, [canvas, ...buttons]);
+  artwork.style.height = `${height * scale}px`;
+  return artwork;
+}
+
+export function renderCompactGoals(body, { screen, height, openPanel }) {
+  const area = compactArea(screen, height);
+  const items = state.goals.map((goal, index) => ({
+    lines: goalLines(goal, index, area.width, MIN_SINGLE_LINE_GOAL_SIZE),
+    label: goalLabel(goal),
+    onClick: () => openPanel({ type: 'goalTime', index }),
+  }));
+  appendCompactItems(body, items, area);
+}
+
+export function renderCompactGives(body, { screen, height, openPanel }) {
+  const { gives } = state;
+  if (!gives.length) return;
+
+  const area = compactArea(screen, height);
   const names = gives.map((give) => give.name);
-  return [{ lines: packNames(names, area.width, area.height), label: `${names.join(', ')}, 수정` }];
+  const items =
+    gives.length > MAX_GIVES_WITH_TIME
+      ? [{ lines: packNames(names, area.width, area.height), label: `${names.join(', ')}, 수정` }]
+      : gives.map((give) => ({ lines: [giveLine(give)], label: `${give.name} ${formatItemTime(give)}, 수정` }));
+  const onClick = () => openPanel({ type: 'give' });
+  appendCompactItems(body, items.map((item) => ({ ...item, onClick })), area);
 }
 
-function arrowArea(screen, height, compact) {
-  return {
-    width: screen.width * BODY_WIDTH_RATIO - 22,
-    height: height * BODY_HEIGHT_RATIO - 12 - (compact ? 0 : TOTAL_HEIGHT),
-  };
-}
+const goalLabel = (goal) => `${goal.name} ${formatItemTime(goal)}, 수정`;
 
-function fitSize(items, area, { maxSize, reservedHeight, compact }) {
+const compactArea = (screen, height) => ({
+  width: screen.width * BODY_WIDTH_RATIO - 22,
+  height: height * BODY_HEIGHT_RATIO - 12,
+});
+
+function appendCompactItems(body, items, area) {
   const lines = items.flatMap((item) => item.lines);
-  const sizeByHeight = (area.height - reservedHeight) / (lines.length * LINE_HEIGHT);
-  const sizesByWidth = lines.map((line) => sizeForWidth(line, area.width, compact) * 0.97);
-  return Math.max(MIN_NAME_SIZE, Math.min(maxSize, sizeByHeight, ...sizesByWidth));
-}
+  const sizeByHeight = area.height / (lines.length * LINE_HEIGHT);
+  const sizesByWidth = lines.map((line) => (area.width / nameWidth(line)) * 0.97);
+  const size = Math.max(MIN_NAME_SIZE, Math.min(MAX_NAME_SIZE, sizeByHeight, ...sizesByWidth));
 
-// 시간은 MIN_TIME_SIZE보다 작아지지 않아서, 그때는 이름이 쓸 수 있는 폭을 다시 계산함
-function sizeForWidth(line, width, compact) {
-  if (compact || !line.time) return width / nameWidth(line);
-  const size = width / lineWidth(line);
-  if (size * TIME_SCALE >= MIN_TIME_SIZE) return size;
-  return (width - MIN_TIME_SIZE * textWidth(line.time)) / (nameWidth(line) + TIME_GAP);
-}
-
-const createTotal = (items, verb) =>
-  createText('p', `${formatHours(totalHours(items))} ${verb}`, 'total');
-
-function createItem({ lines, label, onClick }, size, { compact, timeFirst }) {
-  const rows = lines.map((line) => {
-    const parts = [createName(line)];
-    if (line.time && !compact) parts.push(createTime(line.time, size, timeFirst));
-    if (timeFirst) parts.reverse();
-    return createElement('div', { className: 'line' }, parts);
-  });
-  const item = createElement('button', { className: 'item', label, onClick }, rows);
-  item.style.fontSize = `${size}px`;
-  return item;
+  for (const { lines: itemLines, label, onClick } of items) {
+    const rows = itemLines.map((line) => createElement('div', { className: 'line' }, [createName(line)]));
+    const item = createElement('button', { className: 'item', label, onClick }, rows);
+    item.style.fontSize = `${size}px`;
+    body.append(item);
+  }
 }
 
 function createName(line) {
@@ -129,12 +123,4 @@ function createName(line) {
   const bar = createElement('span', { className: 'secret-bar' }, [createElement('span', { text: '비밀' })]);
   bar.style.width = `${line.barWidth}em`;
   return bar;
-}
-
-function createTime(time, nameSize, isBeforeName) {
-  const element = createText('span', time, 'time');
-  const gap = `${nameSize * TIME_GAP}px`;
-  element.style.fontSize = `${Math.max(MIN_TIME_SIZE, nameSize * TIME_SCALE)}px`;
-  element.style[isBeforeName ? 'marginRight' : 'marginLeft'] = gap;
-  return element;
 }

@@ -21,6 +21,10 @@
 
 /* 기본 */
 
+html {
+  scrollbar-gutter: stable;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -35,7 +39,6 @@ body {
   background: #e4e4e2;
   font-family: var(--body-font), "Malgun Gothic", sans-serif;
   font-size: 16px;
-  overflow: hidden;
 }
 
 button,
@@ -64,6 +67,7 @@ button:disabled {
 }
 
 #app {
+  position: relative;
   width: 100%;
   max-width: 480px;
   height: var(--screen-height, 100dvh);
@@ -75,8 +79,15 @@ button:disabled {
   overflow: hidden;
 }
 
+/* 칸이 모두 닫히면 저장 이미지와 같은 배치로 보여 주고, 넘치면 스크롤함 */
+#app.overview {
+  height: auto;
+  min-height: var(--screen-height, 100dvh);
+}
+
 #status {
   position: absolute;
+  top: 0;
   width: 1px;
   height: 1px;
   overflow: hidden;
@@ -87,13 +98,14 @@ button:disabled {
 
 #title {
   height: 60px;
+  padding: 8px 20px 0;
   flex: none;
   display: flex;
   align-items: center;
-  padding: 8px 20px 0;
   font: 25px var(--title-font);
-  letter-spacing: var(--tight);
+  letter-spacing: -.012em;
   white-space: nowrap;
+  transition: height var(--morph), padding var(--morph), font-size var(--morph);
 }
 
 #name {
@@ -115,13 +127,13 @@ section {
   position: relative;
   flex: none;
   overflow: hidden;
-  transition: height var(--morph), clip-path var(--morph);
+  transition: height var(--morph), margin var(--morph), clip-path var(--morph);
 }
 
 #give {
   color: var(--give-text);
   background: linear-gradient(var(--give), var(--give)) 0 0 / var(--filled, 100%) 100% no-repeat var(--give-empty);
-  transition: height var(--morph), clip-path var(--morph), background-size .45s;
+  transition: height var(--morph), margin var(--morph), clip-path var(--morph), background-size .45s;
   clip-path: polygon(0 11.3%, 73.1% 11.3%, 73.1% 0, 97.2% 50%, 73.1% 100%, 73.1% 88.7%, 0 88.7%);
 }
 
@@ -173,21 +185,47 @@ section {
   scrollbar-width: none;
 }
 
-/* 화살표 안의 목록 */
+.overview .body {
+  inset: 0 !important;
+  padding: 0;
+}
 
-.total {
-  flex: none;
-  font: 21px/28px var(--title-font);
+/* 저장 이미지와 똑같이 그린 글자와, 그 위에 얹은 버튼 */
+
+.artwork {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  transform: translateY(-50%);
+}
+
+.artwork canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.artwork button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-height: 0;
+}
+
+#add-goal {
+  position: absolute;
+  font-size: 17px;
+}
+
+.penalty-prompt {
+  height: 100%;
+  font: 24px var(--title-font);
   letter-spacing: var(--tight);
+  text-align: center;
 }
 
-.total-row {
-  flex: none;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 14px;
-}
+/* 작아진 화살표 안의 목록 */
 
 .item {
   display: block;
@@ -208,10 +246,6 @@ section {
   justify-content: flex-end;
 }
 
-.time {
-  flex: none;
-}
-
 .secret-bar {
   display: grid;
   place-items: center;
@@ -226,33 +260,12 @@ section {
   color: var(--goal);
 }
 
-.add-goal {
-  flex: none;
-  align-self: flex-end;
-  height: 44px;
-  font-size: 17px;
-}
-
 .empty-give {
   flex: none;
   font: 26px/40px var(--title-font);
   letter-spacing: var(--tight);
   color: var(--ink);
   white-space: nowrap;
-}
-
-.penalty-band {
-  display: block;
-  width: 100%;
-  height: 100%;
-  font-family: var(--title-font);
-  letter-spacing: var(--tight);
-  text-align: center;
-  white-space: nowrap;
-}
-
-#penalty .body:has(.penalty-band) {
-  padding: 0;
 }
 
 /* 펼쳐진 칸 */
@@ -432,6 +445,8 @@ form {
 #give .actions:has(.primary) {
   position: sticky;
   bottom: 0;
+  /* 스크롤할 때 버튼 아래 틈으로 글자가 비치지 않게 함 */
+  box-shadow: 0 12px 0 var(--give);
 }
 
 /* 맨 아래 */
@@ -439,7 +454,7 @@ form {
 #controls {
   flex: 1;
   min-height: 0;
-  padding: 4px 20px 0;
+  padding: 12px 20px 16px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -450,8 +465,8 @@ form {
 }
 
 #controls .primary {
-  background: var(--goal);
-  color: var(--goal-text);
+  background: var(--ink);
+  color: #fff;
 }
 
 .colors {
@@ -519,7 +534,8 @@ form {
 
 @media (prefers-reduced-motion: reduce) {
   section,
-  #give {
+  #give,
+  #title {
     transition: none;
   }
 }

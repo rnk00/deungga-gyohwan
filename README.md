@@ -22,12 +22,15 @@ npm test
 
 | 파일 | 하는 일 |
 |---|---|
+| `index.html`, `intro.css` | 첫 화면인 소개 페이지 |
+| `app.html`, `style.css` | 목표를 적고 이미지를 만드는 앱 |
 | `js/main.js` | 글꼴을 불러오고 시작 |
 | `js/view.js` | 화면 전체 배치 |
-| `js/arrows.js` | 화살표 안의 목록 |
+| `js/artwork.js` | 완성 그림 그리기. 화면과 저장 이미지가 같이 씀 |
+| `js/arrows.js` | 화살표 안의 내용과 누르는 버튼 |
 | `js/panels.js` | 화살표를 눌렀을 때 펼쳐지는 입력 칸 |
 | `js/controls.js` | 색 고르기, 이미지 저장, 처음부터 |
-| `js/image.js` | 저장 이미지(1080×1920) 그리기 |
+| `js/image.js` | 이미지(1080×1920) 저장과 공유 |
 | `js/lines.js` | 화면과 이미지가 같이 쓰는 줄 나누기 |
 | `js/text.js` | 글자 폭 재기 |
 | `js/state.js` | 적은 내용 보관과 저장 |

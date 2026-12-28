@@ -57,4 +57,11 @@ export function layoutText(text) {
   return { glyphs, width: width || 0.01 };
 }
 
+// 줄의 세로 가운데에서 글자 밑선까지의 거리
+export function textBaseline() {
+  context.font = `${MEASURE_SIZE}px ${TITLE_FONT}`;
+  const { fontBoundingBoxAscent, fontBoundingBoxDescent } = context.measureText('가');
+  return (fontBoundingBoxAscent - fontBoundingBoxDescent) / 2 / MEASURE_SIZE;
+}
+
 export const textWidth = (text) => layoutText(text).width;

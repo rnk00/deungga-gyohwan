@@ -1,18 +1,23 @@
 // 화면 전체. 어떤 칸이 열려 있는지에 따라 각 칸의 높이와 내용을 정함
-import { renderGiveArrow, renderGoalArrow } from './arrows.js';
+import {
+  renderCompactGives,
+  renderCompactGoals,
+  renderGiveArtwork,
+  renderGoalArtwork,
+  renderPenaltyArtwork,
+} from './arrows.js';
+import { MARGIN, TITLE, WIDTH, artworkFrames, titleSize } from './artwork.js';
+import { MAX_GOALS } from './constants.js';
 import { goalColors } from './color.js';
 import { renderControls } from './controls.js';
 import { byId, createButton } from './dom.js';
 import { renderGivePanel, renderGoalNamePanel, renderGoalTimePanel, renderPenaltyPanel } from './panels.js';
 import { balanceGives, isComplete, resetState, saveState, state } from './state.js';
-import { textWidth } from './text.js';
+import { textBaseline, textWidth } from './text.js';
 
-const MAX_WIDTH = 480;
-const TITLE_HEIGHT = 60;
-const MAX_TITLE_SIZE = 25;
-const BAND_HEIGHT = 64;
-const CONTROLS_HEIGHT = 64;
-const CONTROLS_HEIGHT_WITH_COLORS = 120;
+// 칸을 열었을 때의 제목. 닫혀 있을 때는 저장 이미지와 같은 자리에 둠
+const PANEL_TITLE = { height: 60, paddingTop: 8, margin: 20, maxSize: 25 };
+const PENALTY_PROMPT_HEIGHT = 64;
 
 const SECTION_IDS = ['give', 'goal', 'penalty'];
 
@@ -27,7 +32,8 @@ const PANELS = {
 
 // 열려 있는 칸. { type: PANELS의 이름, index: 목표 순서 } 이고 없으면 null
 let panel = null;
-let screen = { width: 0, height: 0 };
+// scale: 저장 이미지의 길이를 화면 길이로 바꾸는 비율
+let screen = { width: 0, height: 0, scale: 0 };
 let isStarted = false;
 let wasComplete = false;
 
@@ -44,14 +50,14 @@ export function startView() {
   nameInput.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.isComposing) nameInput.blur();
   });
+  byId('add-goal').addEventListener('click', () => openPanel({ type: 'goalName' }));
   window.addEventListener('resize', handleResize);
   window.visualViewport?.addEventListener('resize', () => {
     handleResize();
-    scrollTo(0, 0);
+    if (panel) scrollTo(0, 0);
   });
 
   measureScreen();
-  fitTitle();
   render();
   isStarted = true;
 }
@@ -66,7 +72,6 @@ const closePanel = () => openPanel(null);
 function reset() {
   resetState();
   byId('name').value = '';
-  fitTitle();
   wasComplete = false;
   closePanel();
 }
@@ -76,9 +81,12 @@ function render() {
   balanceGives();
   paintColors();
 
-  const heights = sectionHeights();
-  setSectionHeights(heights);
-  const focusTarget = panel ? renderOpenPanel(heights) : renderOverview(heights);
+  byId('app').classList.toggle('overview', !panel);
+  if (panel) scrollTo(0, 0);
+  fitTitle();
+  placeSections();
+  const focusTarget = panel ? renderOpenPanel() : renderOverview();
+  renderAddGoal();
   renderBottom();
   paintGiveArrow();
   saveState();
@@ -87,22 +95,29 @@ function render() {
   if (isStarted) focusTarget?.focus({ preventScroll: true });
 }
 
-function sectionHeights() {
-  const available = screen.height - TITLE_HEIGHT;
-  if (panel) return PANELS[panel.type].ratios.map((ratio) => available * ratio);
-  if (!isComplete()) {
-    const half = (available - CONTROLS_HEIGHT) / 2;
-    return [half, half, 0];
+function placeSections() {
+  if (panel) {
+    const heights = panelHeights();
+    SECTION_IDS.forEach((id, index) => placeSection(id, 0, heights[index]));
+    return;
   }
-  const half = (available - CONTROLS_HEIGHT_WITH_COLORS - BAND_HEIGHT) / 2;
-  return [half, half, BAND_HEIGHT];
+  const { scale } = screen;
+  const { give, goal, penalty } = artworkFrames();
+  placeSection('give', 0, give.height * scale);
+  placeSection('goal', (goal.top - give.top - give.height) * scale, goal.height * scale);
+  const penaltyGap = (penalty.top - goal.top - goal.height) * scale;
+  placeSection('penalty', penaltyGap, state.penalty ? penalty.height * scale : promptHeight());
 }
 
-function setSectionHeights(heights) {
-  SECTION_IDS.forEach((id, index) => {
-    byId(id).style.height = `${heights[index]}px`;
-  });
+function placeSection(id, gap, height) {
+  Object.assign(byId(id).style, { marginTop: `${gap}px`, height: `${height}px` });
 }
+
+const panelHeights = () =>
+  PANELS[panel.type].ratios.map((ratio) => (screen.height - PANEL_TITLE.height) * ratio);
+
+// 벌칙이 없으면 저장 이미지에도 띠가 없어서, 묻는 버튼을 이미지 바로 아래에 둠
+const promptHeight = () => (isComplete() ? PENALTY_PROMPT_HEIGHT : 0);
 
 function clearSections(openSectionId) {
   for (const id of SECTION_IDS) {
@@ -112,10 +127,12 @@ function clearSections(openSectionId) {
   }
 }
 
-function renderOpenPanel(heights) {
+function renderOpenPanel() {
   const { sectionId, render: renderPanel } = PANELS[panel.type];
+  const [giveHeight, goalHeight] = panelHeights();
   clearSections(sectionId);
-  renderArrows(heights, sectionId);
+  if (sectionId !== 'goal') renderCompactGoals(bodyOf('goal'), { screen, height: goalHeight, openPanel });
+  if (sectionId !== 'give') renderCompactGives(bodyOf('give'), { screen, height: giveHeight, openPanel });
   return renderPanel(bodyOf(sectionId), {
     screen,
     panel,
@@ -125,37 +142,40 @@ function renderOpenPanel(heights) {
   });
 }
 
-function renderOverview(heights) {
+function renderOverview() {
+  const options = { scale: screen.scale, openPanel };
   clearSections(null);
-  renderArrows(heights, null);
-  if (isComplete()) renderPenaltyBand();
+  renderGoalArtwork(bodyOf('goal'), options);
+  renderGiveArtwork(bodyOf('give'), options);
+  if (state.penalty) renderPenaltyArtwork(bodyOf('penalty'), options);
+  else if (isComplete()) renderPenaltyPrompt();
 }
 
-function renderArrows([giveHeight, goalHeight], openSectionId) {
-  const options = { screen, compact: openSectionId !== null, openPanel };
-  // 포기할 것이 목표보다 커 보이지 않게, 목표를 먼저 그리고 그 크기를 넘겨줌
-  let goalSize = Infinity;
-  if (openSectionId !== 'goal') {
-    goalSize = renderGoalArrow(bodyOf('goal'), { ...options, height: goalHeight });
-  }
-  if (openSectionId !== 'give') {
-    renderGiveArrow(bodyOf('give'), { ...options, height: giveHeight, goalSize });
-  }
+function renderPenaltyPrompt() {
+  bodyOf('penalty').append(
+    createButton('+ 어기면 뭐 할래?', () => openPanel({ type: 'penalty' }), { className: 'penalty-prompt' }),
+  );
 }
 
-function renderPenaltyBand() {
-  const text = state.penalty ? `어기면 ${state.penalty}` : '+ 어기면 뭐 할래?';
-  const band = createButton(text, () => openPanel({ type: 'penalty' }), { className: 'penalty-band' });
-  const maxSize = state.penalty ? 34 : 24;
-  band.style.fontSize = `${Math.min(maxSize, (screen.width - 44) / textWidth(text))}px`;
-  bodyOf('penalty').append(band);
+// 목표 화살표 아래의 빈자리에 둬서 다른 것의 배치를 밀지 않음
+function renderAddGoal() {
+  const button = byId('add-goal');
+  button.hidden = Boolean(panel) || state.goals.length >= MAX_GOALS;
+  button.style.top = `${artworkFrames().goal.bodyBottom * screen.scale}px`;
+  button.style.right = `${MARGIN * screen.scale}px`;
 }
 
 function renderBottom() {
   const controls = byId('controls');
   controls.replaceChildren();
   controls.hidden = Boolean(panel);
-  if (!panel) renderControls(controls, { onColorChange: paintColors, onReset: reset });
+  if (!panel) renderControls(controls, { onColorChange: changeColor, onReset: reset });
+}
+
+function changeColor() {
+  paintColors();
+  bodyOf('goal').replaceChildren();
+  renderGoalArtwork(bodyOf('goal'), { scale: screen.scale, openPanel });
 }
 
 function paintColors() {
@@ -182,22 +202,47 @@ function celebrateCompletion() {
 
 function fitTitle() {
   const nameInput = byId('name');
-  const nameWidth = textWidth(nameInput.value || nameInput.placeholder) + 0.08;
-  const titleWidth = nameWidth + textWidth('의 2027 등가교환');
-  nameInput.style.width = `${nameWidth}em`;
-  byId('title').style.fontSize = `${Math.min(MAX_TITLE_SIZE, (screen.width - 44) / titleWidth)}px`;
+  const name = nameInput.value || nameInput.placeholder;
+  const title = `${name}의 2027 등가교환`;
+  nameInput.style.width = `${textWidth(name) + 0.08}em`;
+
+  if (panel) {
+    const { height, paddingTop, margin, maxSize } = PANEL_TITLE;
+    const size = Math.min(maxSize, (screen.width - margin * 2) / textWidth(title));
+    placeTitle({ height, paddingTop, margin, size });
+    return;
+  }
+  const { scale } = screen;
+  const height = artworkFrames().give.top * scale;
+  const size = titleSize(title) * scale;
+  const center = TITLE.baseline * scale - textBaseline() * size;
+  placeTitle({ height, paddingTop: center * 2 - height, margin: MARGIN * scale, size });
+}
+
+function placeTitle({ height, paddingTop, margin, size }) {
+  Object.assign(byId('title').style, {
+    height: `${height}px`,
+    padding: `${paddingTop}px ${margin}px 0`,
+    fontSize: `${size}px`,
+  });
 }
 
 function measureScreen() {
-  const height = Math.round(window.visualViewport?.height ?? innerHeight);
-  screen = { width: Math.min(MAX_WIDTH, innerWidth), height };
+  const width = byId('app').clientWidth;
+  const height = Math.floor(window.visualViewport?.height ?? innerHeight);
+  screen = { width, height, scale: width / WIDTH };
   byId('app').style.setProperty('--screen-height', `${height}px`);
 }
 
 // 키보드가 올라올 때 다시 그리면 적던 글이 지워져서, 입력 중에는 높이만 맞춤
+// 닫혀 있을 때의 배치는 폭으로만 정해져서, 스크롤로 주소창이 접힐 때는 다시 그리지 않음
 function handleResize() {
+  const previousWidth = screen.width;
   measureScreen();
-  fitTitle();
-  if (panel) setSectionHeights(sectionHeights());
-  else if (document.activeElement !== byId('name')) render();
+  if (panel) {
+    fitTitle();
+    placeSections();
+  } else if (screen.width !== previousWidth) {
+    render();
+  }
 }
