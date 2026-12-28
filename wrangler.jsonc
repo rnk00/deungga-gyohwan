@@ -1,0 +1,7 @@
+{
+  "name": "deungga-gyohwan",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+  // 공개할 파일은 .assetsignore에서 정함
+  "assets": { "directory": "." }
+}

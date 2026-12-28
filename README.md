@@ -1,5 +1,7 @@
 # 2027 등가교환
 
+[앱 열기](https://deungga-gyohwan.no-name-note.workers.dev)
+
 새해 목표를 얻는 대신, 같은 시간만큼 무엇을 포기할지 정하고 이미지로 저장하는 웹앱.
 
 어떻게 만들었는지는 [만든 과정](docs/과정/README.md)에 정리함.
@@ -24,6 +26,7 @@ npm test
 |---|---|
 | `index.html`, `intro.css` | 첫 화면인 소개 페이지 |
 | `app.html`, `style.css` | 목표를 적고 이미지를 만드는 앱 |
+| `wrangler.jsonc`, `.assetsignore` | Cloudflare 배포 설정과 공개할 파일 목록. `npx wrangler deploy`로 배포 |
 | `js/main.js` | 글꼴을 불러오고 시작 |
 | `js/view.js` | 화면 전체 배치 |
 | `js/artwork.js` | 완성 그림 그리기. 화면과 저장 이미지가 같이 씀 |
