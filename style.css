@@ -512,6 +512,37 @@ form {
   outline: 2px solid;
 }
 
+/* 저장이 막힌 휴대폰에서 띄우는 이미지 */
+
+.image-viewer {
+  margin: auto;
+  padding: 0 20px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-size: 17px;
+  text-align: center;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
+.image-viewer::backdrop {
+  background: #4b4d52;
+}
+
+.image-viewer img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 150px);
+  max-height: calc(100dvh - 150px);
+  margin: 14px auto 6px;
+}
+
+.image-viewer button {
+  padding: 0 24px;
+  text-align: center;
+}
+
 /* 움직임 */
 
 @media (prefers-reduced-motion: no-preference) {
