@@ -52,6 +52,12 @@ export function addGoal(text) {
   return state.goals.length - 1;
 }
 
+// 다 지운 채로 두면 원래 이름을 남김
+export function renameGoal(index, text) {
+  const name = tidy(text);
+  if (name) state.goals[index].name = name;
+}
+
 export function removeGoal(index) {
   state.goals.splice(index, 1);
 }

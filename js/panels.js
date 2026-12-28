@@ -1,5 +1,5 @@
 // 화살표를 눌렀을 때 펼쳐지는 입력 칸들. 처음에 커서를 둘 입력 칸이 있으면 돌려줌
-import { GIVE_PRESETS, GOAL_EXAMPLES, MAX_GIVES_WITH_TIME, PENALTY_PRESETS } from './constants.js';
+import { GIVE_PRESETS, GOAL_EXAMPLES, PENALTY_PRESETS } from './constants.js';
 import { createButton, createElement, createText, setPressed } from './dom.js';
 import {
   addGive,
@@ -8,6 +8,7 @@ import {
   hasGive,
   removeGive,
   removeGoal,
+  renameGoal,
   saveState,
   setPenalty,
   state,
@@ -22,11 +23,11 @@ import {
   formatHours,
   formatItemTime,
   maxGoalHours,
-  weeklyHours,
 } from './time.js';
 
 const DEFAULT_DAILY_HOURS = 1;
 const DEFAULT_WEEKLY_HOURS = 3;
+const MAX_GOAL_NAME_LENGTH = 16;
 const MAX_GOAL_NAME_SIZE = 40;
 
 export function renderGoalNamePanel(body, { openPanel, closePanel }) {
@@ -34,7 +35,7 @@ export function renderGoalNamePanel(body, { openPanel, closePanel }) {
   const field = createTextField({
     label: '목표',
     placeholder: GOAL_EXAMPLES[state.goals.length],
-    maxLength: 16,
+    maxLength: MAX_GOAL_NAME_LENGTH,
     submitText: '다음',
     onSubmit: (text) => openPanel({ type: 'goalTime', index: addGoal(text) }),
     sideButton: isFirstGoal ? null : createButton('취소', closePanel),
@@ -45,8 +46,7 @@ export function renderGoalNamePanel(body, { openPanel, closePanel }) {
 
 export function renderGoalTimePanel(body, { screen, panel, closePanel }) {
   const goal = state.goals[panel.index];
-  const heading = createText('div', goal.name, 'item');
-  heading.style.fontSize = `${Math.min(MAX_GOAL_NAME_SIZE, ((screen.width - 44) / textWidth(goal.name)) * 0.97)}px`;
+  const nameInput = createGoalNameInput(panel.index, screen.width - 44);
 
   const changeGoal = (changes) => {
     Object.assign(goal, changes);
@@ -65,7 +65,6 @@ export function renderGoalTimePanel(body, { screen, panel, closePanel }) {
   const cutButton = createButton('−', () => changeHours(goal.hours - HOUR_STEP), { label: '30분 줄이기' });
   const addButton = createButton('+', () => changeHours(goal.hours + HOUR_STEP), { label: '30분 늘리기' });
   const hours = createElement('output');
-  const note = createQuestion('');
   const secretButton = createButton('비밀로 하기', () => changeGoal({ secret: !goal.secret }), {
     className: 'secret-toggle',
   });
@@ -78,9 +77,6 @@ export function renderGoalTimePanel(body, { screen, panel, closePanel }) {
     hours.replaceChildren(createText('span', formatHours(goal.hours)));
     cutButton.disabled = goal.hours <= HOUR_STEP;
     addButton.disabled = goal.hours >= maxGoalHours(goal);
-    note.textContent = goal.daily
-      ? `일주일이면 ${formatHours(weeklyHours(goal))}`
-      : `일주일에 ${formatHours(goal.hours)}`;
     setPressed(dailyButton, Boolean(goal.daily));
     setPressed(weeklyButton, !goal.daily);
     setPressed(secretButton, Boolean(goal.secret));
@@ -88,13 +84,41 @@ export function renderGoalTimePanel(body, { screen, panel, closePanel }) {
 
   update();
   body.append(
-    heading,
+    nameInput,
     createElement('div', { className: 'period' }, [dailyButton, weeklyButton]),
     createElement('div', { className: 'stepper' }, [cutButton, hours, addButton]),
-    note,
     secretButton,
     createActions(deleteButton, createConfirmButton(closePanel)),
   );
+}
+
+function createGoalNameInput(index, maxWidth) {
+  const goal = state.goals[index];
+  const input = createElement('input', { className: 'field', label: '목표 이름' });
+  Object.assign(input, {
+    value: goal.name,
+    maxLength: MAX_GOAL_NAME_LENGTH,
+    enterKeyHint: 'done',
+    autocomplete: 'off',
+  });
+  const fitSize = () => {
+    const size = Math.min(MAX_GOAL_NAME_SIZE, (maxWidth / textWidth(input.value)) * 0.97);
+    input.style.fontSize = `${size}px`;
+  };
+  input.addEventListener('input', () => {
+    renameGoal(index, input.value);
+    fitSize();
+    saveState();
+  });
+  input.addEventListener('blur', () => {
+    input.value = goal.name;
+    fitSize();
+  });
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.isComposing) input.blur();
+  });
+  fitSize();
+  return input;
 }
 
 export function renderGivePanel(body, context) {
@@ -122,9 +146,8 @@ export function renderGivePanel(body, context) {
     });
     body.append(...field.elements);
   }
-  if (gives.length <= MAX_GIVES_WITH_TIME) {
-    body.append(...gives.map((_, index) => createGiveTimeRow(body, index, refresh)));
-  }
+  body.append(...gives.map((_, index) => createGiveTimeRow(body, index, refresh)));
+  if (gives.length === 1 && canAddGive()) body.append(createQuestion('하나 더 고르면 시간을 나눌 수 있어'));
   body.append(
     gives.length ? createActions(createConfirmButton(closePanel)) : createButton('취소', closePanel),
   );
