@@ -1,0 +1,367 @@
+@font-face {
+  font-family: "Paperlogy";
+  font-weight: 800;
+  src: url("fonts/Paperlogy-8ExtraBold.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Paperlogy";
+  font-weight: 500;
+  src: url("fonts/Paperlogy-5Medium.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --ink: #1b1c1f;
+  --goal: #62cf8d;
+  --goal-shade: #3a9d63;
+  --chat-background: #abc1d1;
+  --chat-mine: #fee500;
+}
+
+/* 기본 */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 480px;
+  background: #fff;
+  color: var(--ink);
+  font: 500 20px/1.6 "Paperlogy", "Malgun Gothic", sans-serif;
+  word-break: keep-all;
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible {
+  outline: 3px solid #2457e6;
+  outline-offset: 2px;
+}
+
+.shared-shapes {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* 배치: 넓은 화면은 왼쪽에 글, 오른쪽에 휴대폰 */
+
+main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: "intro phone" 1fr "start phone" 1.15fr / auto auto;
+  justify-content: center;
+  column-gap: min(88px, 7vw);
+}
+
+.intro {
+  grid-area: intro;
+  align-self: end;
+}
+
+h1 {
+  font-size: min(60px, 6vw);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -.03em;
+}
+
+.intro p {
+  margin-top: 20px;
+  font-size: min(20px, 2.1vw);
+}
+
+.start {
+  grid-area: start;
+  place-self: start;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 34px;
+  padding: 15px 24px 15px 30px;
+  border-radius: 99px;
+  background: var(--goal);
+  box-shadow: 0 4px 0 var(--goal-shade);
+  font-size: 21px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform .12s, box-shadow .12s;
+}
+
+.start svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.4;
+  transition: transform .15s;
+}
+
+.start:hover svg {
+  transform: translateX(5px);
+}
+
+.start:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--goal-shade);
+}
+
+footer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 14px 24px;
+  font-size: 15px;
+}
+
+/* 휴대폰: 아래쪽은 화면 밖으로 넘김 */
+
+.phone {
+  grid-area: phone;
+  align-self: end;
+  width: min((100vh - 32px) / 1.62, 470px);
+  height: calc(100% - 32px);
+  max-height: 1020px;
+  padding: 11px 11px 0;
+  border-radius: 52px 52px 0 0;
+  background: #17181b;
+  box-shadow: inset 0 0 0 2px #3b3d42;
+  overflow: hidden;
+}
+
+/* 채팅 화면: 크기를 모두 화면 너비(cqw)에 맞춰서 휴대폰이 작아지면 같이 작아짐 */
+
+.screen {
+  container-type: inline-size;
+  height: 100%;
+  border-radius: 42px 42px 0 0;
+  background: var(--chat-background);
+  color: #191919;
+  font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: -.02em;
+  overflow: hidden;
+}
+
+.screen b {
+  font-weight: 600;
+  line-height: 1;
+}
+
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3.6cqw 6cqw 1cqw 8cqw;
+  font-size: 4cqw;
+}
+
+.status-bar svg {
+  width: 18.5cqw;
+  fill: currentColor;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 4.4cqw;
+  padding: 2.4cqw 4cqw 3cqw;
+}
+
+.chat-header b {
+  flex: 1;
+  font-size: 4.5cqw;
+  text-align: left;
+}
+
+.chat-header i {
+  margin-left: .6cqw;
+  color: #5d7282;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.chat-header svg {
+  width: 6cqw;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mine,
+.message {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.3cqw;
+}
+
+.mine {
+  justify-content: flex-end;
+  padding: 2.2cqw 3.6cqw 0;
+  text-align: right;
+}
+
+.mine img {
+  width: 52cqw;
+  height: auto;
+  border-radius: 3cqw;
+}
+
+.friend {
+  display: flex;
+  gap: 2.2cqw;
+  padding: 2.8cqw 3.2cqw 0;
+  text-align: left;
+}
+
+.friend em {
+  display: block;
+  margin-bottom: 1cqw;
+  color: #40525e;
+  font-size: 3.2cqw;
+  font-style: normal;
+}
+
+.message {
+  margin-bottom: 1.2cqw;
+}
+
+.profile {
+  flex: none;
+  width: 10.5cqw;
+  height: 10.5cqw;
+  border-radius: 4.2cqw;
+  fill: #ffffffeb;
+}
+
+.sua {
+  background: #8fb7dd;
+}
+
+.minjae {
+  background: #9ccfb4;
+}
+
+.bubble {
+  position: relative;
+  padding: 2cqw 3cqw;
+  border-radius: 3.6cqw;
+  background: #fff;
+  font-size: 4cqw;
+}
+
+.mine .bubble {
+  background: var(--chat-mine);
+}
+
+.tail::before {
+  content: "";
+  position: absolute;
+  top: 1.8cqw;
+  left: -1.3cqw;
+  border: solid transparent;
+  border-width: 0 2.6cqw 2.4cqw 0;
+  border-right-color: #fff;
+}
+
+.mine .tail::before {
+  left: auto;
+  right: -1.3cqw;
+  border-width: 0 0 2.4cqw 2.6cqw;
+  border-left-color: var(--chat-mine);
+}
+
+.screen time {
+  padding-bottom: .4cqw;
+  color: #52656f;
+  font-size: 2.7cqw;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* 안 읽은 사람 수 */
+.screen u {
+  display: block;
+  color: var(--chat-mine);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* 좁은 세로 화면: 글, 휴대폰, 버튼 순서로 쌓음 */
+
+@media (max-width: 1000px) and (max-aspect-ratio: 13/10) {
+  main {
+    grid-template: "intro" auto "phone" minmax(0, 1fr) "start" auto / minmax(0, 1fr);
+    row-gap: 14px;
+    padding: 24px 20px 6px;
+    text-align: center;
+  }
+
+  h1 {
+    font-size: 44px;
+  }
+
+  .intro p {
+    margin-top: 8px;
+    font-size: 20px;
+  }
+
+  .phone {
+    justify-self: center;
+    width: min(100%, (100vh - 300px) / 1.75);
+    height: 100%;
+    padding: 7px 7px 0;
+    border-radius: 36px 36px 0 0;
+  }
+
+  .screen {
+    border-radius: 29px 29px 0 0;
+  }
+
+  .start {
+    justify-self: center;
+    margin: 0 0 6px;
+    padding: 14px 50px;
+  }
+
+  footer {
+    position: static;
+    padding: 6px 20px 10px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 600px) and (max-aspect-ratio: 13/10) {
+  h1 {
+    font-size: 30px;
+  }
+
+  .intro p {
+    font-size: 16px;
+  }
+
+  .phone {
+    width: min(100%, max(230px, (100vh - 265px) / 1.42));
+  }
+
+  .start {
+    justify-self: stretch;
+    padding: 11px;
+    font-size: 18px;
+  }
+}
