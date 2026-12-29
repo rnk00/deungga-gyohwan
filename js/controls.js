@@ -1,4 +1,5 @@
 // 이미지 아래의 색 고르기, 이미지 저장, 링크 복사, 처음부터
+import { count } from './count.js';
 import { COLOR_PRESETS } from './constants.js';
 import { byId, createButton, createElement, setPressed } from './dom.js';
 import { saveImage } from './image.js';
@@ -77,7 +78,9 @@ function createSwatch(color) {
 function createSaveButton(onSaved) {
   const button = createButton('이미지 저장', async () => {
     const result = await saveImage();
+    count('way', result);
     if (result === 'cancelled') return;
+    count('save');
     onSaved();
     if (result === 'downloaded') showDone(button, '저장했어');
   }, { className: 'primary' });
@@ -87,6 +90,7 @@ function createSaveButton(onSaved) {
 function createLinkButton() {
   const button = createButton('링크 복사', async () => {
     const isCopied = await copySiteLink();
+    if (isCopied) count('copy');
     showDone(button, isCopied ? '복사했어' : '복사가 안 돼');
   }, { className: 'copy-link' });
   button.hidden = !hasSaved;

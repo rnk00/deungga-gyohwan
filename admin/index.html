@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>등가교환 운영</title>
+    <link rel="icon" href="/images/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/admin/admin.css">
+    <script type="module" src="/admin/admin.js"></script>
+  </head>
+  <body>
+    <form id="login" hidden>
+      <h1>등가교환 운영</h1>
+      <label for="password">비밀번호</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button class="primary">들어가기</button>
+      <p id="login-message" role="alert"></p>
+    </form>
+
+    <main id="dashboard" hidden>
+      <header>
+        <h1>등가교환 운영</h1>
+        <button id="logout" type="button">나가기</button>
+      </header>
+      <nav aria-label="기간">
+        <button type="button" data-period="today">오늘</button>
+        <button type="button" data-period="week">7일</button>
+        <button type="button" data-period="month">30일</button>
+        <span id="updated"></span>
+        <button id="refresh" type="button">새로 고침</button>
+      </nav>
+      <div id="content" aria-live="polite"></div>
+    </main>
+  </body>
+</html>

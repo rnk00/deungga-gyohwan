@@ -26,6 +26,10 @@ npm test
 |---|---|
 | `index.html`, `intro.css` | 첫 화면인 소개 페이지 |
 | `app.html`, `style.css` | 목표를 적고 이미지를 만드는 앱 |
+| `admin/` | 운영자 페이지 화면. 주소는 `/admin/` |
+| `worker/` | 횟수를 저장하고 운영자 확인 뒤 숫자를 보내는 서버 코드 |
+| `migrations/` | 횟수를 담는 데이터베이스 구조 |
+| `js/count.js`, `js/intro.js` | 횟수 보내기. 적은 내용은 보내지 않음 |
 | `wrangler.jsonc`, `.assetsignore` | Cloudflare 배포 설정과 공개할 파일 목록. `npx wrangler deploy`로 배포 |
 | `js/main.js` | 글꼴을 불러오고 시작 |
 | `js/view.js` | 화면 전체 배치 |
@@ -46,3 +50,16 @@ npm test
 | `js/constants.js` | 보기 목록과 개수 제한 |
 
 적은 내용은 사용자 브라우저에만 저장되고, 서버로 보내지 않음.
+
+## 운영자 페이지
+
+`/admin/`에서 비밀번호로 들어감. 비밀번호는 코드에 없고 Cloudflare에만 저장함(12자 이상).
+
+```
+npx wrangler secret put ADMIN_PASSWORD
+npx wrangler d1 migrations apply deungga-gyohwan --remote
+```
+
+내 컴퓨터에서 볼 때는 `.dev.vars`에 `ADMIN_PASSWORD="..."`를 적고 `npx wrangler dev`로 실행함. `npm start`로 열면 앱만 되고 횟수는 안 쌓임.
+
+상태를 주의나 문제로 바꾸는 기준은 `worker/status.js`에 있음.

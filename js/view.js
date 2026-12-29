@@ -8,6 +8,7 @@ import {
   renderSiteLink,
 } from './arrows.js';
 import { MARGIN, TITLE, WIDTH, artworkFrames, titleSize } from './artwork.js';
+import { countOnce } from './count.js';
 import { MAX_GOALS } from './constants.js';
 import { goalColors } from './color.js';
 import { renderControls } from './controls.js';
@@ -93,6 +94,8 @@ function render() {
   renderBottom();
   paintGiveArrow();
   saveState();
+  if (state.goals.length) countOnce('goal');
+  if (isComplete()) countOnce('complete');
   celebrateCompletion();
   // 처음 열자마자 키보드가 올라오지 않게 함
   if (isStarted) focusTarget?.focus({ preventScroll: true });

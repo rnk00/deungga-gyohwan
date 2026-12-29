@@ -1,7 +1,16 @@
 {
   "name": "deungga-gyohwan",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "send_metrics": false,
   // 공개할 파일은 .assetsignore에서 정함
-  "assets": { "directory": "." }
+  "assets": { "directory": "." },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "deungga-gyohwan", "migrations_dir": "migrations" }
+  ],
+  // 한 곳에서 1분 동안 보낼 수 있는 횟수. 통신사는 여러 사람이 같은 IP를 써서 기록 쪽은 넉넉하게 둠
+  "ratelimits": [
+    { "name": "COUNT_LIMIT", "namespace_id": "2701", "simple": { "limit": 300, "period": 60 } },
+    { "name": "LOGIN_LIMIT", "namespace_id": "2702", "simple": { "limit": 5, "period": 60 } }
+  ]
 }
