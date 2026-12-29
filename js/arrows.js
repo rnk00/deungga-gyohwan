@@ -6,7 +6,9 @@ import {
   drawGiveText,
   drawGoalText,
   drawPenaltyText,
+  drawSiteLink,
   goalRanges,
+  siteLinkFrame,
 } from './artwork.js';
 import { MAX_GIVES_WITH_TIME } from './constants.js';
 import { createButton, createElement, createText } from './dom.js';
@@ -56,8 +58,21 @@ export function renderPenaltyArtwork(body, { scale, openPanel }) {
   body.append(createArtwork(artworkFrames().penalty, scale, drawPenaltyText, [button]));
 }
 
+export function renderSiteLink(container, { scale }) {
+  const frame = siteLinkFrame();
+  container.style.top = `${frame.top * scale}px`;
+  container.append(createArtworkCanvas(frame, scale, drawSiteLink));
+}
+
 // 저장 이미지에서 frame 부분의 글자만 그리고, 그 위에 투명한 버튼을 얹음
-function createArtwork({ top, height }, scale, draw, buttons) {
+function createArtwork(frame, scale, draw, buttons) {
+  const canvas = createArtworkCanvas(frame, scale, draw);
+  const artwork = createElement('div', { className: 'artwork' }, [canvas, ...buttons]);
+  artwork.style.height = `${frame.height * scale}px`;
+  return artwork;
+}
+
+function createArtworkCanvas({ top, height }, scale, draw) {
   const pixelScale = scale * devicePixelRatio;
   const canvas = Object.assign(document.createElement('canvas'), {
     width: Math.round(WIDTH * pixelScale),
@@ -67,10 +82,7 @@ function createArtwork({ top, height }, scale, draw, buttons) {
   context.scale(pixelScale, pixelScale);
   context.translate(0, -top);
   draw(context);
-
-  const artwork = createElement('div', { className: 'artwork' }, [canvas, ...buttons]);
-  artwork.style.height = `${height * scale}px`;
-  return artwork;
+  return canvas;
 }
 
 export function renderCompactGoals(body, { screen, height, openPanel }) {

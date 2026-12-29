@@ -115,7 +115,15 @@ button:disabled {
   box-shadow: inset 0 -2px #0002;
 }
 
-#name::placeholder,
+#name:placeholder-shown {
+  box-shadow: inset 0 -2px;
+}
+
+#name::placeholder {
+  color: inherit;
+  opacity: 1;
+}
+
 .field::placeholder {
   color: inherit;
   opacity: .4;
@@ -211,6 +219,17 @@ section {
   inset: 0;
   width: 100%;
   min-height: 0;
+}
+
+#site-link {
+  position: absolute;
+  width: 100%;
+  pointer-events: none;
+}
+
+#site-link canvas {
+  display: block;
+  width: 100%;
 }
 
 #add-goal {
@@ -469,6 +488,15 @@ form {
   color: #fff;
 }
 
+.copy-link {
+  flex: none;
+  min-height: 54px;
+  margin-top: 10px;
+  box-shadow: inset 0 0 0 2px;
+  font: 20px var(--title-font);
+  text-align: center;
+}
+
 .colors {
   display: flex;
   justify-content: space-between;
@@ -552,6 +580,21 @@ form {
 
   .completed #goal {
     animation: slide-from-right .7s cubic-bezier(.2, .9, .2, 1);
+  }
+
+  /* 화살표가 움직이는 동안에는 띠와 겹쳐서, 자리를 잡은 뒤에 보여 줌 */
+  .overview #site-link,
+  .overview #add-goal {
+    animation: appear .2s .35s backwards;
+  }
+
+  .completed #site-link,
+  .completed #add-goal {
+    animation-delay: .7s;
+  }
+
+  @keyframes appear {
+    from { opacity: 0; }
   }
 
   @keyframes slide-from-left {

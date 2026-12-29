@@ -1,20 +1,35 @@
-// 맨 아래의 색 고르기, 이미지 저장, 처음부터
+// 이미지 아래의 색 고르기, 이미지 저장, 링크 복사, 처음부터
 import { COLOR_PRESETS } from './constants.js';
 import { byId, createButton, createElement, setPressed } from './dom.js';
 import { saveImage } from './image.js';
+import { copySiteLink } from './site-link.js';
 import { isComplete, saveState, state } from './state.js';
 
 const RESET_CONFIRM_MS = 4000;
-const SAVED_MESSAGE_MS = 1800;
+const DONE_MESSAGE_MS = 1800;
+
+// 링크 복사는 이미지를 한 번 저장한 뒤부터 보여 줌
+let hasSaved = false;
 
 export function renderControls(container, { onColorChange, onReset }) {
-  const actions = createElement('div', { className: 'actions' });
-  if (isComplete()) {
-    container.append(createColorPicker(onColorChange));
-    actions.append(createSaveButton());
+  const resetButton = createResetButton(() => {
+    hasSaved = false;
+    onReset();
+  });
+  if (!isComplete()) {
+    container.append(createElement('div', { className: 'actions' }, [resetButton]));
+    return;
   }
-  actions.append(createResetButton(onReset));
-  container.append(actions);
+  const linkButton = createLinkButton();
+  const saveButton = createSaveButton(() => {
+    hasSaved = true;
+    linkButton.hidden = false;
+  });
+  container.append(
+    createColorPicker(onColorChange),
+    createElement('div', { className: 'actions' }, [saveButton, resetButton]),
+    linkButton,
+  );
 }
 
 function createColorPicker(onColorChange) {
@@ -59,17 +74,34 @@ function createSwatch(color) {
   return swatch;
 }
 
-function createSaveButton() {
-  const label = '이미지 저장';
-  const button = createButton(label, async () => {
-    if ((await saveImage()) !== 'downloaded') return;
-    button.textContent = '저장했어';
-    byId('status').textContent = '저장했어';
-    setTimeout(() => {
-      button.textContent = label;
-    }, SAVED_MESSAGE_MS);
+function createSaveButton(onSaved) {
+  const button = createButton('이미지 저장', async () => {
+    const result = await saveImage();
+    if (result === 'cancelled') return;
+    onSaved();
+    if (result === 'downloaded') showDone(button, '저장했어');
   }, { className: 'primary' });
   return button;
+}
+
+function createLinkButton() {
+  const button = createButton('링크 복사', async () => {
+    const isCopied = await copySiteLink();
+    showDone(button, isCopied ? '복사했어' : '복사가 안 돼');
+  }, { className: 'copy-link' });
+  button.hidden = !hasSaved;
+  return button;
+}
+
+// 버튼 글자를 잠깐 바꿔서 됐다고 알려 줌
+function showDone(button, message) {
+  const label = button.dataset.label ?? button.textContent;
+  button.dataset.label = label;
+  button.textContent = message;
+  byId('status').textContent = message;
+  setTimeout(() => {
+    button.textContent = label;
+  }, DONE_MESSAGE_MS);
 }
 
 // 실수로 다 지우지 않게 두 번 눌러야 함. 시간이 지나면 처음 상태로 돌아감

@@ -1,5 +1,6 @@
 // 완성 그림을 이미지 파일로 공유하거나 저장하기
 import { HEIGHT, WIDTH, drawArtwork } from './artwork.js';
+import { canDownloadImage } from './browser.js';
 import { createButton, createElement } from './dom.js';
 
 const FILE_NAME = '등가교환-2027.png';
@@ -7,12 +8,11 @@ const FILE_NAME = '등가교환-2027.png';
 const canvas = Object.assign(document.createElement('canvas'), { width: WIDTH, height: HEIGHT });
 const context = canvas.getContext('2d');
 
-// 휴대폰은 공유 창을 열고, 컴퓨터는 파일로 내려받음
-// 카톡이나 인스타 안의 브라우저처럼 공유가 막힌 휴대폰에서는 이미지를 띄워 직접 저장하게 함
-// 내려받기는 막혀도 알 수가 없어서 휴대폰에서는 쓰지 않음
+// 바로 내려받을 수 있으면 내려받고, 아이폰이나 다른 앱 안에서는 공유 창을 엶
+// 공유도 막혀 있으면 이미지를 띄워 직접 저장하게 함
 export async function saveImage() {
   drawArtwork(context);
-  if (!matchMedia('(pointer:coarse)').matches) {
+  if (canDownloadImage(navigator.userAgent, matchMedia('(pointer:coarse)').matches)) {
     download(await createFile());
     return 'downloaded';
   }

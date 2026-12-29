@@ -1,3 +1,4 @@
+import { externalBrowserUrl } from './browser.js';
 import { loadState } from './state.js';
 import { TITLE_FONT } from './text.js';
 import { startView } from './view.js';
@@ -9,3 +10,7 @@ await Promise.allSettled([
 ]);
 loadState();
 startView();
+
+// 카톡 안에서는 저장이 막힐 수 있어서 적기 전에 기본 브라우저로 옮김. 안 옮겨져도 그대로 쓸 수 있음
+const externalUrl = externalBrowserUrl(navigator.userAgent, location.href);
+if (externalUrl) location.href = externalUrl;

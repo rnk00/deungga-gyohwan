@@ -19,15 +19,19 @@ export function lineWidth(line) {
 
 export const giveLine = (give) => ({ name: give.name, time: formatItemTime(give) });
 
-// 한 줄로 썼을 때 글씨가 minSize보다 작아지면 두 줄로 나눔
+export const giveLines = (give, maxWidth, minSize) => splitLongLine(giveLine(give), maxWidth, minSize);
+
 export function goalLines(goal, index, maxWidth, minSize) {
   const time = formatItemTime(goal);
   if (goal.secret) return [{ barWidth: SECRET_BAR_WIDTHS[index], time }];
+  return splitLongLine({ name: goal.name, time }, maxWidth, minSize);
+}
 
-  const singleLine = { name: goal.name, time };
-  const halves = splitInTwo(goal.name);
-  if (!halves || maxWidth / lineWidth(singleLine) >= minSize) return [singleLine];
-  return [{ name: halves[0] }, { name: halves[1], time }];
+// 한 줄로 썼을 때 글씨가 minSize보다 작아지면 두 줄로 나눔
+function splitLongLine(line, maxWidth, minSize) {
+  const halves = splitInTwo(line.name);
+  if (!halves || maxWidth / lineWidth(line) >= minSize) return [line];
+  return [{ name: halves[0] }, { name: halves[1], time: line.time }];
 }
 
 function splitInTwo(text) {

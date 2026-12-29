@@ -2,7 +2,8 @@
 // 길이는 모두 저장 이미지(1080x1920) 기준
 import { GIVE_COLOR, GIVE_TEXT_COLOR, INK, WHITE, goalColors } from './color.js';
 import { MAX_GIVES_WITH_TIME } from './constants.js';
-import { TIME_GAP, TIME_SCALE, giveLine, goalLines, lineWidth, nameWidth, packNames } from './lines.js';
+import { TIME_GAP, TIME_SCALE, giveLine, giveLines, goalLines, lineWidth, nameWidth, packNames } from './lines.js';
+import { SITE_ADDRESS } from './site-link.js';
 import { state } from './state.js';
 import { TITLE_FONT, layoutText, textWidth } from './text.js';
 import { formatHours, totalHours } from './time.js';
@@ -15,13 +16,15 @@ const CONTENT_WIDTH = WIDTH - MARGIN * 2;
 export const TITLE = { baseline: 206, maxSize: 98 };
 const TOTAL = { size: 74, offset: 100 };
 const BAND = { top: 1620, height: 300, maxSize: 156 };
-const GIVE = { width: 760, topOffset: 134, bottomOffset: 28, minSizeCap: 84 };
+const GIVE = { width: 760, topOffset: 134, bottomOffset: 28, minSizeCap: 84, minSingleLineSize: 70 };
 const GOAL = { width: 800, topOffset: 130, bottomOffset: 24, minSingleLineSize: 86 };
+// 목표 화살표 아래 왼쪽의 빈자리
+const SITE_LINK = { height: 40, size: 25 };
 const ARROW = { neckX: 790, tipX: 1050 };
 
 // 벌칙 띠가 있으면 화살표를 위로 올리고 조금 줄임. 화살표 위치는 세로 가운데 기준
-const LAYOUT_WITH_BAND = { giveY: 592, goalY: 1236, bodyHalf: 240, headHalf: 310, giveSize: 122, goalSize: 164 };
-const LAYOUT_WITHOUT_BAND = { giveY: 660, goalY: 1450, bodyHalf: 300, headHalf: 385, giveSize: 140, goalSize: 176 };
+const LAYOUT_WITH_BAND = { giveY: 592, goalY: 1236, bodyHalf: 240, headHalf: 310, giveSize: 122, goalSize: 164, linkBottom: 1599 };
+const LAYOUT_WITHOUT_BAND = { giveY: 660, goalY: 1450, bodyHalf: 300, headHalf: 385, giveSize: 140, goalSize: 176, linkBottom: 1880 };
 
 // 글씨 크기를 1로 봤을 때의 세로 길이
 const LETTER_HEIGHT = 0.76;
@@ -29,6 +32,11 @@ const LINE_GAP = 0.28;
 const SECRET_LABEL_SCALE = 0.56;
 
 const currentLayout = () => (state.penalty ? LAYOUT_WITH_BAND : LAYOUT_WITHOUT_BAND);
+
+// 화면에 주소를 따로 얹을 때의 자리
+export function siteLinkFrame() {
+  return { top: currentLayout().linkBottom - SITE_LINK.height, height: SITE_LINK.height };
+}
 
 // 화면에서 각 칸을 놓을 자리
 export function artworkFrames() {
@@ -51,6 +59,7 @@ export function drawArtwork(context) {
   drawGoalText(context);
   drawArrow(context, { y: giveY, bodyHalf, headHalf, color: GIVE_COLOR });
   drawGiveText(context);
+  drawSiteLink(context);
   if (state.penalty) {
     context.fillStyle = INK;
     context.fillRect(0, BAND.top, WIDTH, BAND.height);
@@ -100,6 +109,11 @@ export function drawPenaltyText(context) {
   drawText(context, penalty, { x: WIDTH / 2, y, size, color: WHITE, align: 'center' });
 }
 
+export function drawSiteLink(context) {
+  const { top, height } = siteLinkFrame();
+  drawText(context, SITE_ADDRESS, { x: MARGIN, y: top + height - 8, size: SITE_LINK.size, color: INK });
+}
+
 // 목표마다 눌러서 고칠 수 있는 세로 범위
 export function goalRanges() {
   const { rows, size } = layoutGoals();
@@ -128,17 +142,23 @@ function layoutGoals() {
 function layoutGives() {
   const { giveY, bodyHalf, giveSize } = currentLayout();
   const { gives } = state;
-  const lines =
-    gives.length > MAX_GIVES_WITH_TIME
-      ? packNames(gives.map((give) => give.name), GIVE.width, bodyHalf * 2 - 174)
-      : gives.map(giveLine);
-  return layoutLines(lines, {
+  const area = {
     top: giveY - bodyHalf + GIVE.topOffset,
     bottom: giveY + bodyHalf - GIVE.bottomOffset,
     width: GIVE.width,
     // 포기할 것이 목표보다 커 보이지 않게 함
     maxSize: Math.min(giveSize, Math.max(layoutGoals().size, GIVE.minSizeCap)),
-  });
+  };
+  if (gives.length > MAX_GIVES_WITH_TIME) {
+    return layoutLines(packNames(gives.map((give) => give.name), GIVE.width, bodyHalf * 2 - 174), area);
+  }
+  // 긴 이름은 두 줄로 나눠 보고, 글씨가 더 커질 때만 씀
+  const singleLines = layoutLines(gives.map(giveLine), area);
+  const splitLines = layoutLines(
+    gives.flatMap((give) => giveLines(give, GIVE.width, GIVE.minSingleLineSize)),
+    area,
+  );
+  return splitLines.size > singleLines.size ? splitLines : singleLines;
 }
 
 function drawArrow(context, { y, bodyHalf, headHalf, color, pointsLeft = false }) {

@@ -5,6 +5,7 @@ import {
   renderGiveArtwork,
   renderGoalArtwork,
   renderPenaltyArtwork,
+  renderSiteLink,
 } from './arrows.js';
 import { MARGIN, TITLE, WIDTH, artworkFrames, titleSize } from './artwork.js';
 import { MAX_GOALS } from './constants.js';
@@ -87,6 +88,8 @@ function render() {
   placeSections();
   const focusTarget = panel ? renderOpenPanel() : renderOverview();
   renderAddGoal();
+  byId('site-link').replaceChildren();
+  if (!panel && isComplete()) renderSiteLink(byId('site-link'), { scale: screen.scale });
   renderBottom();
   paintGiveArrow();
   saveState();
