@@ -102,10 +102,12 @@ h1 {
 }
 
 .start svg {
-  width: 22px;
-  fill: none;
+  width: 36px;
+  margin: -4px 0;
+  fill: currentColor;
   stroke: currentColor;
-  stroke-width: 3.4;
+  stroke-width: 6;
+  stroke-linejoin: round;
   transition: transform .15s;
 }
 
