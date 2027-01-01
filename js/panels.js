@@ -40,7 +40,7 @@ export function renderGoalNamePanel(body, { openPanel, closePanel }) {
     onSubmit: (text) => openPanel({ type: 'goalTime', index: addGoal(text) }),
     sideButton: isFirstGoal ? null : createButton('취소', closePanel),
   });
-  body.append(createQuestion('2027년엔 뭐 할 거야?'), ...field.elements);
+  body.append(createQuestion('2027년엔 뭐 할 거예요?'), ...field.elements);
   return field.input;
 }
 
@@ -131,7 +131,7 @@ export function renderGivePanel(body, context) {
   };
   const { gives } = state;
 
-  body.append(createQuestion('대신 뭐 포기할래? 여러 개 골라도 돼'), createGiveChoices(refresh));
+  body.append(createQuestion('대신 뭐 포기할래요? 여러 개도 돼요'), createGiveChoices(refresh));
   if (canAddGive()) {
     const field = createTextField({
       label: '포기할 것',
@@ -147,7 +147,7 @@ export function renderGivePanel(body, context) {
     body.append(...field.elements);
   }
   body.append(...gives.map((_, index) => createGiveTimeRow(body, index, refresh)));
-  if (gives.length === 1 && canAddGive()) body.append(createQuestion('하나 더 고르면 시간을 나눌 수 있어'));
+  if (gives.length === 1 && canAddGive()) body.append(createQuestion('하나 더 고르면 시간을 나눌 수 있어요'));
   body.append(
     gives.length ? createActions(createConfirmButton(finishGives)) : createButton('취소', closePanel),
   );
@@ -207,10 +207,10 @@ export function renderPenaltyPanel(body, { closePanel }) {
     onSubmit: choose,
     sideButton: state.penalty
       ? createButton('삭제', () => choose(''))
-      : createButton('안 정할래', closePanel),
+      : createButton('건너뛰기', closePanel),
   });
   body.append(
-    createQuestion('어기면 뭐 할래?'),
+    createQuestion('어기면 뭐 할래요?'),
     createElement('div', { className: 'choices' }, presets),
     ...field.elements,
   );

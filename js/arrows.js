@@ -41,7 +41,7 @@ export function renderGoalArtwork(body, { scale, openPanel }) {
 export function renderGiveArtwork(body, { scale, openPanel }) {
   const openGives = () => openPanel({ type: 'give' });
   if (!state.gives.length) {
-    const button = createButton('대신 뭐 포기할래?', openGives, { className: 'empty-give' });
+    const button = createButton('대신 뭐 포기할래요?', openGives, { className: 'empty-give' });
     button.style.paddingLeft = `${MARGIN * scale}px`;
     body.append(button);
     return;

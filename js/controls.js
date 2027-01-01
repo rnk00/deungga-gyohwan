@@ -88,7 +88,7 @@ function createSaveButton({ openPenalty, onSaved }) {
     if (result === 'cancelled') return;
     count('save');
     onSaved();
-    if (result === 'downloaded') showDone(button, '저장했어');
+    if (result === 'downloaded') showDone(button, '저장했어요');
   };
   const button = createButton('이미지 저장', () => {
     if (state.penalty || canSkipPenalty) save();
@@ -102,7 +102,7 @@ function askPenalty({ openPenalty, save }) {
     dialog.close();
     next();
   };
-  const message = '어기면 뭐 할지 아직 안\u00a0정했어.\n그래도 저장할래?';
+  const message = '어기면 뭐 할지 아직 안\u00a0정했어요.\n그래도 저장할래요?';
   const actions = createElement('div', { className: 'actions' }, [
     createButton('정하러 가기', closeAnd(openPenalty), { className: 'primary' }),
     createButton('그냥 저장', closeAnd(() => {
@@ -125,7 +125,7 @@ function createLinkButton() {
   const button = createButton('링크 복사', async () => {
     const isCopied = await copySiteLink();
     if (isCopied) count('copy');
-    showDone(button, isCopied ? '복사했어' : '복사가 안 돼');
+    showDone(button, isCopied ? '복사했어요' : '복사가 안 돼요');
   }, { className: 'copy-link' });
   button.hidden = !hasSaved;
   return button;
@@ -152,7 +152,7 @@ function createResetButton(onReset) {
       return;
     }
     isConfirming = true;
-    button.textContent = '다 지울까?';
+    button.textContent = '다 지울까요?';
     setTimeout(() => {
       isConfirming = false;
       button.textContent = label;

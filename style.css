@@ -550,7 +550,7 @@ form {
   color: #fff;
   font-size: 17px;
   text-align: center;
-  text-wrap: balance;
+  white-space: pre-line;
   word-break: keep-all;
 }
 

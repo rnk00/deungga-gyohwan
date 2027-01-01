@@ -167,7 +167,7 @@ function renderOverview() {
 
 function renderPenaltyPrompt() {
   bodyOf('penalty').append(
-    createButton('+ 어기면 뭐 할래?', () => openPanel({ type: 'penalty' }), { className: 'penalty-prompt' }),
+    createButton('+ 어기면 뭐 할래요?', () => openPanel({ type: 'penalty' }), { className: 'penalty-prompt' }),
   );
 }
 

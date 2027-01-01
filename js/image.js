@@ -43,7 +43,7 @@ function download(file) {
 function showImage() {
   const image = Object.assign(new Image(), { src: canvas.toDataURL(), alt: '완성된 이미지' });
   const dialog = createElement('dialog', { className: 'image-viewer', label: '이미지 저장' }, [
-    createElement('p', { text: '이미지를 꾹 눌러서 저장해. 안 되면 캡처해도 돼' }),
+    createElement('p', { text: '이미지를 꾹 누르면 저장돼요.\n안 되면 캡처해도 돼요' }),
     image,
     createButton('닫기', () => dialog.close()),
   ]);
