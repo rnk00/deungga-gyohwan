@@ -6,7 +6,7 @@
   // 공개할 파일은 .assetsignore에서 정함
   "assets": { "directory": "." },
   "d1_databases": [
-    { "binding": "DB", "database_name": "deungga-gyohwan", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "deungga-gyohwan", "database_id": "f8809c9b-58e3-4877-9a3e-e041d6a4958a", "migrations_dir": "migrations" }
   ],
   // 한 곳에서 1분 동안 보낼 수 있는 횟수. 통신사는 여러 사람이 같은 IP를 써서 기록 쪽은 넉넉하게 둠
   "ratelimits": [
