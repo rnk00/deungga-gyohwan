@@ -39,7 +39,7 @@ npm test
 | `js/controls.js` | 색 고르기, 이미지 저장, 처음부터 |
 | `js/image.js` | 이미지(1080×1920) 저장과 공유 |
 | `js/browser.js` | 휴대폰과 브라우저에 따라 저장 방식 정하기 |
-| `js/tab-icon.js`, `images/icon.svg` | 탭 아이콘 휙이. 회색(오른쪽)과 초록(왼쪽)으로 번갈아 돎 |
+| `js/tab-icon.js`, `images/icon.svg` | 탭 아이콘 휙이. 회색(오른쪽)과 초록(왼쪽)으로 번갈아 넘어감 |
 | `js/site-link.js` | 이미지에 넣는 앱 주소 |
 | `js/lines.js` | 화면과 이미지가 같이 쓰는 줄 나누기 |
 | `js/text.js` | 글자 폭 재기 |
