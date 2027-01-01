@@ -122,7 +122,7 @@ function createGoalNameInput(index, maxWidth) {
 }
 
 export function renderGivePanel(body, context) {
-  const { closePanel, onGivesChange } = context;
+  const { closePanel, finishGives, onGivesChange } = context;
   const refresh = () => {
     saveState();
     body.replaceChildren();
@@ -149,7 +149,7 @@ export function renderGivePanel(body, context) {
   body.append(...gives.map((_, index) => createGiveTimeRow(body, index, refresh)));
   if (gives.length === 1 && canAddGive()) body.append(createQuestion('하나 더 고르면 시간을 나눌 수 있어'));
   body.append(
-    gives.length ? createActions(createConfirmButton(closePanel)) : createButton('취소', closePanel),
+    gives.length ? createActions(createConfirmButton(finishGives)) : createButton('취소', closePanel),
   );
 }
 
@@ -207,7 +207,7 @@ export function renderPenaltyPanel(body, { closePanel }) {
     onSubmit: choose,
     sideButton: state.penalty
       ? createButton('삭제', () => choose(''))
-      : createButton('취소', closePanel),
+      : createButton('안 정할래', closePanel),
   });
   body.append(
     createQuestion('어기면 뭐 할래?'),

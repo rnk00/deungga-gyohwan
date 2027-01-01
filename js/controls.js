@@ -11,10 +11,13 @@ const DONE_MESSAGE_MS = 1800;
 
 // 링크 복사는 이미지를 한 번 저장한 뒤부터 보여 줌
 let hasSaved = false;
+// 벌칙 없이 저장하겠다고 한 번 답하면 다시 묻지 않음
+let canSkipPenalty = false;
 
-export function renderControls(container, { onColorChange, onReset }) {
+export function renderControls(container, { onColorChange, onReset, openPenalty }) {
   const resetButton = createResetButton(() => {
     hasSaved = false;
+    canSkipPenalty = false;
     onReset();
   });
   if (!isComplete()) {
@@ -22,9 +25,12 @@ export function renderControls(container, { onColorChange, onReset }) {
     return;
   }
   const linkButton = createLinkButton();
-  const saveButton = createSaveButton(() => {
-    hasSaved = true;
-    linkButton.hidden = false;
+  const saveButton = createSaveButton({
+    openPenalty,
+    onSaved: () => {
+      hasSaved = true;
+      linkButton.hidden = false;
+    },
   });
   container.append(
     createColorPicker(onColorChange),
@@ -75,16 +81,44 @@ function createSwatch(color) {
   return swatch;
 }
 
-function createSaveButton(onSaved) {
-  const button = createButton('이미지 저장', async () => {
+function createSaveButton({ openPenalty, onSaved }) {
+  const save = async () => {
     const result = await saveImage();
     count('way', result);
     if (result === 'cancelled') return;
     count('save');
     onSaved();
     if (result === 'downloaded') showDone(button, '저장했어');
+  };
+  const button = createButton('이미지 저장', () => {
+    if (state.penalty || canSkipPenalty) save();
+    else askPenalty({ openPenalty, save });
   }, { className: 'primary' });
   return button;
+}
+
+function askPenalty({ openPenalty, save }) {
+  const closeAnd = (next) => () => {
+    dialog.close();
+    next();
+  };
+  const message = '어기면 뭐 할지 아직 안\u00a0정했어.\n그래도 저장할래?';
+  const actions = createElement('div', { className: 'actions' }, [
+    createButton('정하러 가기', closeAnd(openPenalty), { className: 'primary' }),
+    createButton('그냥 저장', closeAnd(() => {
+      canSkipPenalty = true;
+      save();
+    })),
+  ]);
+  const content = createElement('div', { className: 'ask-body' }, [createElement('p', { text: message }), actions]);
+  const dialog = createElement('dialog', { className: 'ask', label: message }, [content]);
+  // 바깥을 누르면 닫음
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('close', () => dialog.remove());
+  document.body.append(dialog);
+  dialog.showModal();
 }
 
 function createLinkButton() {

@@ -38,6 +38,8 @@ let panel = null;
 let screen = { width: 0, height: 0, scale: 0 };
 let isStarted = false;
 let wasComplete = false;
+// 벌칙은 화면 아래에 있어 놓치기 쉬워서, 포기할 것을 고른 뒤 한 번 이어서 물어봄
+let hasAskedPenalty = false;
 
 const bodyOf = (sectionId) => byId(sectionId).querySelector('.body');
 
@@ -59,6 +61,7 @@ export function startView() {
     if (panel) scrollTo(0, 0);
   });
 
+  hasAskedPenalty = isComplete();
   measureScreen();
   render();
   isStarted = true;
@@ -66,15 +69,19 @@ export function startView() {
 
 function openPanel(nextPanel) {
   panel = nextPanel;
+  if (panel?.type === 'penalty') hasAskedPenalty = true;
   render();
 }
 
 const closePanel = () => openPanel(null);
 
+const finishGives = () => openPanel(state.penalty || hasAskedPenalty ? null : { type: 'penalty' });
+
 function reset() {
   resetState();
   byId('name').value = '';
   wasComplete = false;
+  hasAskedPenalty = false;
   closePanel();
 }
 
@@ -144,6 +151,7 @@ function renderOpenPanel() {
     panel,
     openPanel,
     closePanel,
+    finishGives,
     onGivesChange: paintGiveArrow,
   });
 }
@@ -175,7 +183,12 @@ function renderBottom() {
   const controls = byId('controls');
   controls.replaceChildren();
   controls.hidden = Boolean(panel);
-  if (!panel) renderControls(controls, { onColorChange: changeColor, onReset: reset });
+  if (panel) return;
+  renderControls(controls, {
+    onColorChange: changeColor,
+    onReset: reset,
+    openPenalty: () => openPanel({ type: 'penalty' }),
+  });
 }
 
 function changeColor() {

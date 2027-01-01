@@ -571,6 +571,37 @@ form {
   text-align: center;
 }
 
+/* 벌칙 없이 저장할 때 묻는 창 */
+
+.ask {
+  width: min(340px, calc(100vw - 40px));
+  margin: auto;
+  border: 0;
+  background: #fff;
+  color: var(--ink);
+}
+
+.ask::backdrop {
+  background: #1b1c1fb3;
+}
+
+.ask-body {
+  padding: 26px 20px 16px;
+}
+
+.ask p {
+  margin-bottom: 22px;
+  font: 23px/1.35 var(--title-font);
+  letter-spacing: var(--tight);
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
+.ask .primary {
+  background: var(--ink);
+  color: #fff;
+}
+
 /* 움직임 */
 
 @media (prefers-reduced-motion: no-preference) {
