@@ -4,7 +4,7 @@ export const SLOT_MS = 30 * 60 * 1000;
 const MAX_LENGTH = 2000;
 const MAX_ITEMS = 10;
 
-const PLACE = /^(kakao|instagram|inapp|ios|android|desktop)$/;
+const PLACE = /^(kakao|instagram|linkedin|inapp|ios|android|desktop)$/;
 const ALLOWED = {
   intro: PLACE,
   app: PLACE,
@@ -12,7 +12,7 @@ const ALLOWED = {
   complete: PLACE,
   save: PLACE,
   copy: PLACE,
-  from: /^(kakao|instagram|threads|x|search|other|direct)$/,
+  from: /^(kakao|instagram|linkedin|threads|x|search|other|direct)$/,
   way: /^(downloaded|shared|shown|cancelled)$/,
   load: /^(intro|app):\d{3,5}$/,
   error: /^[A-Za-z]{1,40} (\/[\w./-]{0,60}:\d{1,6}|unknown)$/,

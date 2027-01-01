@@ -13,6 +13,7 @@ const STEPS = {
 const PLACES = {
   kakao: '카톡 안',
   instagram: '인스타 안',
+  linkedin: '링크드인 안',
   inapp: '다른 앱 안',
   ios: '아이폰',
   android: '안드로이드',
@@ -21,6 +22,7 @@ const PLACES = {
 const SOURCES = {
   kakao: '카톡',
   instagram: '인스타',
+  linkedin: '링크드인',
   threads: '스레드',
   x: 'X',
   search: '검색',

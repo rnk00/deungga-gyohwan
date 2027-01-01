@@ -22,6 +22,7 @@ test('오늘은 한국 시간 자정부터고, 어제 같은 시각까지와 비
 test('정해 둔 것만 받고 적은 내용은 받지 않음', () => {
   const items = (value) => readItems(JSON.stringify(value));
   assert.deepEqual(items([{ name: 'save', detail: 'ios', isFirst: true }]), [{ name: 'save', detail: 'ios', people: 1 }]);
+  assert.ok(items([{ name: 'app', detail: 'linkedin' }, { name: 'from', detail: 'linkedin' }]));
   assert.equal(items([{ name: 'goal', detail: '토익 900' }]), null);
   assert.equal(items([{ name: 'toString', detail: 'ios' }]), null);
   assert.equal(items([{ name: 'error', detail: 'TypeError 토익 900' }]), null);
@@ -58,6 +59,11 @@ test('여는 곳과 들어온 곳을 나눔', () => {
   assert.equal(browserPlace('Windows NT 10.0', false), 'desktop');
   assert.equal(visitSource('https://l.instagram.com/', 'ios', 'https://a.com'), 'instagram');
   assert.equal(visitSource('https://fakekakao.com/', 'ios', 'https://a.com'), 'other');
+  assert.equal(browserPlace('iPhone [LinkedInApp]/9.30', true), 'linkedin');
+  for (const referrer of ['https://www.linkedin.com/', 'https://lnkd.in/abc', 'android-app://com.linkedin.android/']) {
+    assert.equal(visitSource(referrer, 'ios', 'https://a.com'), 'linkedin');
+  }
+  assert.equal(visitSource('https://notlinkedin.com/', 'ios', 'https://a.com'), 'other');
   assert.equal(visitSource('', 'kakao', 'https://a.com'), 'kakao');
   assert.equal(visitSource('', 'ios', 'https://a.com'), 'direct');
 });
