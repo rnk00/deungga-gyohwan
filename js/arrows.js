@@ -1,6 +1,7 @@
 // 화살표 안의 내용. 다른 칸을 고치는 동안에는 작아져서 이름만 보여 줌
 import {
   MARGIN,
+  SITE_LINK,
   WIDTH,
   artworkFrames,
   drawGiveText,
@@ -8,7 +9,6 @@ import {
   drawPenaltyText,
   drawSiteLink,
   goalRanges,
-  siteLinkFrame,
 } from './artwork.js';
 import { MAX_GIVES_WITH_TIME } from './constants.js';
 import { createButton, createElement, createText } from './dom.js';
@@ -59,9 +59,8 @@ export function renderPenaltyArtwork(body, { scale, openPanel }) {
 }
 
 export function renderSiteLink(container, { scale }) {
-  const frame = siteLinkFrame();
-  container.style.top = `${frame.top * scale}px`;
-  container.append(createArtworkCanvas(frame, scale, drawSiteLink));
+  container.style.top = `${SITE_LINK.top * scale}px`;
+  container.append(createArtworkCanvas(SITE_LINK, scale, drawSiteLink));
 }
 
 // 저장 이미지에서 frame 부분의 글자만 그리고, 그 위에 투명한 버튼을 얹음

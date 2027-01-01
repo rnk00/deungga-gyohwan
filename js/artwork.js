@@ -18,13 +18,13 @@ const TOTAL = { size: 74, offset: 100 };
 const BAND = { top: 1620, height: 300, maxSize: 156 };
 const GIVE = { width: 760, topOffset: 134, bottomOffset: 28, minSizeCap: 84, minSingleLineSize: 70 };
 const GOAL = { width: 800, topOffset: 130, bottomOffset: 24, minSingleLineSize: 86 };
-// 목표 화살표 아래 왼쪽의 빈자리
-const SITE_LINK = { height: 40, size: 25 };
+// 제목 위 오른쪽 끝
+export const SITE_LINK = { top: 48, height: 40, size: 25 };
 const ARROW = { neckX: 790, tipX: 1050 };
 
 // 벌칙 띠가 있으면 화살표를 위로 올리고 조금 줄임. 화살표 위치는 세로 가운데 기준
-const LAYOUT_WITH_BAND = { giveY: 592, goalY: 1236, bodyHalf: 240, headHalf: 310, giveSize: 122, goalSize: 164, linkBottom: 1599 };
-const LAYOUT_WITHOUT_BAND = { giveY: 660, goalY: 1450, bodyHalf: 300, headHalf: 385, giveSize: 140, goalSize: 176, linkBottom: 1880 };
+const LAYOUT_WITH_BAND = { giveY: 592, goalY: 1236, bodyHalf: 240, headHalf: 310, giveSize: 122, goalSize: 164 };
+const LAYOUT_WITHOUT_BAND = { giveY: 660, goalY: 1450, bodyHalf: 300, headHalf: 385, giveSize: 140, goalSize: 176 };
 
 // 글씨 크기를 1로 봤을 때의 세로 길이
 const LETTER_HEIGHT = 0.76;
@@ -32,11 +32,6 @@ const LINE_GAP = 0.28;
 const SECRET_LABEL_SCALE = 0.56;
 
 const currentLayout = () => (state.penalty ? LAYOUT_WITH_BAND : LAYOUT_WITHOUT_BAND);
-
-// 화면에 주소를 따로 얹을 때의 자리
-export function siteLinkFrame() {
-  return { top: currentLayout().linkBottom - SITE_LINK.height, height: SITE_LINK.height };
-}
 
 // 화면에서 각 칸을 놓을 자리
 export function artworkFrames() {
@@ -110,8 +105,8 @@ export function drawPenaltyText(context) {
 }
 
 export function drawSiteLink(context) {
-  const { top, height } = siteLinkFrame();
-  drawText(context, SITE_ADDRESS, { x: MARGIN, y: top + height - 8, size: SITE_LINK.size, color: INK });
+  const { top, height, size } = SITE_LINK;
+  drawText(context, SITE_ADDRESS, { x: WIDTH - MARGIN, y: top + height - 8, size, color: INK, align: 'right' });
 }
 
 // 목표마다 눌러서 고칠 수 있는 세로 범위
